@@ -4,7 +4,7 @@
   "captions": {
     "mode": "word-pop",
     "maxWords": 4,
-    "highlightScale": 1.18,
+    "highlightScale": 1.08,
     "dimUnspoken": 0.35
   },
   "pacing": {

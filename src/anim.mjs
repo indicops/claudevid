@@ -81,7 +81,7 @@ function pageHtml(style, spec, scenes, timeline, sheet = {}) {
   .meter{margin-top:60px;width:86%}.meter .bar{height:60px;margin-top:12px}.meter .bar i{display:block;height:100%;width:0}
   canvas.mosaic{display:block}
   .cam{position:absolute;inset:0;transform-origin:50% 62%}
-  .bubble .w{display:inline-block;transform-origin:50% 75%;padding:0 .09em}
+  .bubble .w{display:inline-block;transform-origin:50% 75%;padding:0 .14em}
   .bubble .w:not(.said){opacity:${sheet.captions?.dimUnspoken ?? 0.35}}
   .bubble .w.on{color:var(--hl,#e63946)}
   ${style.css}
@@ -90,7 +90,7 @@ function pageHtml(style, spec, scenes, timeline, sheet = {}) {
   <script>
   const TL = ${JSON.stringify(timeline)};
   const CFG = ${JSON.stringify({ ...style.cfg,
-    words: sheet.captions?.mode === 'word-pop', hs: sheet.captions?.highlightScale ?? 1.18,
+    words: sheet.captions?.mode === 'word-pop', hs: sheet.captions?.highlightScale ?? 1.08,
     punch: !!sheet.pacing?.punchIn, pz: sheet.pacing?.punchZoom ?? 1.05, pd: sheet.pacing?.punchDur ?? 0.22 })};
   const PALS = {
     pico: ['#000000','#1D2B53','#7E2553','#008751','#AB5236','#5F574F','#C2C3C7','#FFF1E8','#FF004D','#FFA300','#FFEC27','#00E436','#29ADFF','#83769C','#FF77A8','#FFCCAA'],
