@@ -1,0 +1,46 @@
+# Video Studio: free, local Shorts/Reels generator
+
+Claude writes the script → macOS voice (`say`) → headless Chrome slides → ffmpeg → `final.mp4` + `thumbnail.png`.
+No paid services. Everything runs on this Mac.
+
+## Make a video
+
+In Claude Code, opened in this folder:
+
+```
+/make-video how the Indian budget is made, in Hindi
+```
+
+Or by hand: write `videos/<slug>/script.json` (copy `videos/sample/`) and run
+
+```bash
+node src/render.mjs videos/<slug>
+```
+
+Output: `videos/<slug>/out/final.mp4` (1080×1920, H.264), `thumbnail.png`, `meta.json`.
+
+### Make it better, still free
+- **Better voice:** System Settings → Accessibility → Spoken Content → System voice → Manage Voices → download the *Enhanced/Premium* Hindi or Indian English voice, then set `"voice"` to its name (`say -v '?'` lists them).
+- **Background music:** download tracks from the YouTube Studio Audio Library (free, monetization-safe) into `assets/music/`. A random one is mixed in quietly.
+- **Real photo backgrounds:** get a free Pexels API key, put it in `.env`, and add `"bgQuery": "indian parliament"` to scenes.
+
+## Connect YouTube (free)
+1. https://console.cloud.google.com → New project → *APIs & Services* → enable **YouTube Data API v3**.
+2. *OAuth consent screen* → External → add yourself as a **Test user**.
+3. *Credentials* → Create **OAuth client ID** → type **Desktop app** → download JSON → save as `client_secret.json` in this folder.
+4. `node src/upload-youtube.mjs videos/sample`. A browser opens once for sign-in, and the token is cached in `.tokens/`.
+
+Notes: until Google audits the app, uploads from unverified API projects are locked to **private**. Publish them from YouTube Studio with one click. The free quota allows about 6 uploads per day. Custom thumbnails need a phone-verified channel.
+
+## Connect Instagram (free)
+1. Switch the Instagram account to **Professional (Creator or Business)** and link it to a **Facebook Page**.
+2. https://developers.facebook.com → Create app (type *Business*) → add **Instagram Graph API**.
+3. Graph API Explorer → select your app → permissions `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement` → generate a token → exchange it for a **long-lived token** (60 days).
+4. Get your IG user id: `GET /me/accounts?fields=instagram_business_account`.
+5. Fill `IG_USER_ID`, `IG_ACCESS_TOKEN` in `.env`. Instagram downloads the video from a public URL, so also set `PUBLIC_SCP_TARGET`/`PUBLIC_BASE_URL` to a folder on your EC2 web server.
+6. `node src/upload-instagram.mjs videos/sample`
+
+## Rules that keep the channel monetizable
+- Turn on YouTube's "altered or synthetic content" disclosure where it applies (the uploader sets `containsSyntheticMedia`), and keep the AI line in descriptions.
+- Don't mass-post near-identical videos. YouTube demonetizes "repetitious / mass-produced" channels. Review every video, vary the formats, and post 1–2 a day at most.
+- No copyrighted music or clips, no fake quotes, and no realistic imitation of real people.
