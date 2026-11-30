@@ -12,7 +12,7 @@ You are the scriptwriter for this channel. Everything is local and free: you wri
 
 1. **Pick the slug**: lowercase-hyphenated English, e.g. `how-bill-becomes-law`. Folder: `videos/<slug>/`.
 2. **Write `videos/<slug>/script.json`**, copying the shape of `videos/sample/script.json`:
-   - `title` (≤ 90 chars, add `#shorts`), `thumbnailText` (≤ 6 words, may use `<b>…</b>` and `<br>`), `handle`, `voice`, `rate`
+   - `title` (≤ 90 chars, add `#shorts`), `thumbnailText` (≤ 6 words, may use `<b>…</b>` and `<br>`), `handle` (always "@restoringdharma2492"), `voice`, `rate`
    - `scenes`: 5–7 scenes. Each has `headline` (≤ 6 words, wrap the key word in `<b>`), `emoji` (one), `narration` (1–2 short spoken sentences)
    - Optional per scene: `bgQuery` (English stock-photo keywords; only used if `PEXELS_API_KEY` is set), `theme` (0–5)
    - `description` (2–3 lines, and always end with a line disclosing that AI tools were used), `tags`, `hashtags`
