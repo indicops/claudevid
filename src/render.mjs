@@ -161,10 +161,10 @@ const tracks = fs.existsSync(musicDir) ? fs.readdirSync(musicDir).filter((f) => 
 const track = spec.music ? path.resolve(spec.music) : tracks.length ? path.join(musicDir, tracks[Math.floor(Math.random() * tracks.length)]) : null;
 if (track) {
   ff(['-i', joined, '-stream_loop', '-1', '-i', track, '-filter_complex',
-    '[1:a]volume=0.10[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]',
+    '[1:a]volume=0.10[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]',
     '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final]);
 } else {
-  ff(['-i', joined, '-c', 'copy', '-movflags', '+faststart', final]);
+  ff(['-i', joined, '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final]);
 }
 
 fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify({
