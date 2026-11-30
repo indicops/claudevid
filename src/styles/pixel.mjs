@@ -51,5 +51,6 @@ export default {
   .qblock span{font-family:B2L,B2D;font-size:56px;color:#000;text-align:center;line-height:1.1;padding-top:8px}
   .prog{position:absolute;bottom:60px;left:0;right:0;display:flex;justify-content:center;gap:18px}
   .prog i{width:42px;height:42px;background:#5F574F;box-shadow:0 0 0 6px #000}.prog i.on{background:#FF004D}
-  .stat.long b{font-size:76px}`,
+  .stat.long b{font-size:76px}
+  .bubble{--hl:#FFEC27}`,
 };

@@ -9,6 +9,7 @@ import puppeteer from 'puppeteer-core';
 import 'dotenv/config';
 import { synth, provider } from './tts.mjs';
 import { renderAnimated, ANIM_STYLES } from './anim.mjs';
+import { sfxCues, mixSfx } from './sfx.mjs';
 
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const W = 1080, H = 1920, FPS = 30;
@@ -22,6 +23,12 @@ const dir = path.resolve(process.argv[2] || 'videos/sample');
 const spec = JSON.parse(fs.readFileSync(path.join(dir, 'script.json'), 'utf8'));
 const out = path.join(dir, 'out'); const tmp = path.join(out, 'tmp');
 fs.mkdirSync(tmp, { recursive: true });
+
+// Channel style sheet (style_sheet.json) + optional per-video override "styleSheet": {..} or "path.json"
+const merge = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = v && typeof v === 'object' && !Array.isArray(v) ? merge(a[k] || {}, v) : v; return o; };
+const SHEET = merge(fs.existsSync('style_sheet.json') ? JSON.parse(fs.readFileSync('style_sheet.json', 'utf8')) : {},
+  typeof spec.styleSheet === 'string' ? JSON.parse(fs.readFileSync(path.resolve(spec.styleSheet), 'utf8')) : spec.styleSheet);
+const LUFS = SHEET.loudness ?? -14;
 
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
 const ff = (args) => run('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...args]);
@@ -43,6 +50,16 @@ function chunks(text, max = 7) {
   });
   let cursor = 0;
   return parts.map((p) => { const off = Math.max(0, text.indexOf(p.split(' ')[0], cursor)); cursor = off + 1; return { text: p, offset: off }; });
+}
+
+// Short word-synced caption chunks: break after punctuation or every `max` words; no 1-word orphans.
+function wordChunks(text, max = 4) {
+  const words = [...text.matchAll(/\S+/g)].map((m) => ({ w: m[0], offset: m.index }));
+  const out = []; let cur = [];
+  for (const w of words) { cur.push(w); if (cur.length >= max || /[।?!.,]$/.test(w.w)) { out.push(cur); cur = []; } }
+  if (cur.length) out.push(cur);
+  for (let k = out.length - 1; k > 0; k--) if (out[k].length === 1 && out[k - 1].length <= max) { out[k - 1].push(...out[k]); out.splice(k, 1); }
+  return out.map((ws) => ({ text: ws.map((x) => x.w).join(' '), offset: ws[0].offset, words: ws }));
 }
 
 async function pexels(query, file) {
@@ -92,7 +109,7 @@ async function shot(html, file, w = W, h = H) {
 }
 
 const scenes = spec.scenes;
-const style = spec.style || 'slides';
+const style = spec.style || SHEET.style || 'slides';
 console.log(`voice: ${provider(spec)}   style: ${style}`);
 
 // 1. Voice-over for every scene (+ caption timings)
@@ -102,7 +119,10 @@ for (const [i, sc] of scenes.entries()) {
   const tag = String(i).padStart(2, '0');
   process.stdout.write(`\r  voice ${i + 1}/${scenes.length}`);
   const v = await synth(sc.narration, { ...spec, ...(sc.voiceOverride || {}) }, path.join(tmp, `${tag}.wav`));
-  const caps = chunks(sc.narration).map((c) => ({ text: c.text, at: v.times(c.offset) }));
+  const wordMode = ANIM_STYLES.includes(spec.style) && SHEET.captions?.mode === 'word-pop';
+  const caps = wordMode
+    ? wordChunks(sc.narration, SHEET.captions.maxWords || 4).map((c) => ({ text: c.text, at: v.times(c.offset), words: c.words.map((x) => ({ w: x.w, at: v.times(x.offset) })) }))
+    : chunks(sc.narration).map((c) => ({ text: c.text, at: v.times(c.offset) }));
   caps[0].at = 0;
   voiced.push({ ...v, caps, start: clock, tag });
   clock += v.dur;
@@ -114,13 +134,17 @@ let credit = '';
 if (ANIM_STYLES.includes(style)) {
   // 2a. One continuous animated video for all panels + concatenated narration
   credit = (await import(`./styles/${style}.mjs`)).default.credit || '';
-  const timeline = voiced.map((v) => ({ start: v.start, dur: v.dur, chunks: v.caps.map((c) => ({ text: c.text, start: v.start + c.at })) }));
+  const timeline = voiced.map((v) => ({ start: v.start, dur: v.dur, chunks: v.caps.map((c) => ({ text: c.text, start: v.start + c.at,
+    words: c.words?.map((x) => ({ w: x.w, start: v.start + x.at })) })) }));
   const vid = path.join(tmp, 'anim.mp4');
-  await renderAnimated({ browser, styleName: style, spec, scenes, timeline, total: clock, fps: FPS, outVideo: vid, tmp });
+  await renderAnimated({ browser, styleName: style, spec, scenes, timeline, total: clock, fps: FPS, outVideo: vid, tmp, sheet: SHEET });
   if (process.env.PREVIEW) { await browser.close(); process.exit(0); }
   const audio = path.join(tmp, 'audio.wav');
   ff([...voiced.flatMap((v) => ['-i', v.wav]), '-filter_complex', `${voiced.map((_, i) => `[${i}:a]`).join('')}concat=n=${voiced.length}:v=0:a=1[a]`, '-map', '[a]', audio]);
-  ff(['-i', vid, '-i', audio, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', joined]);
+  const cues = sfxCues(scenes, timeline, SHEET);
+  const mixed = mixSfx(audio, cues, SHEET.sfx?.volume ?? 0.5, path.join(tmp, 'audio-sfx.wav'));
+  if (cues.length) console.log(`  sfx: ${cues.length} cues`);
+  ff(['-i', vid, '-i', mixed, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', joined]);
 } else {
   // 2b. Slides: one still per caption chunk, slow zoom per scene
   const segments = [];
@@ -164,10 +188,10 @@ const tracks = fs.existsSync(musicDir) ? fs.readdirSync(musicDir).filter((f) => 
 const track = spec.music ? path.resolve(spec.music) : tracks.length ? path.join(musicDir, tracks[Math.floor(Math.random() * tracks.length)]) : null;
 if (track) {
   ff(['-i', joined, '-stream_loop', '-1', '-i', track, '-filter_complex',
-    '[1:a]volume=0.10[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]',
+    `[1:a]volume=${SHEET.music?.volume ?? 0.1}[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=${LUFS}:TP=-1.5:LRA=11[a]`,
     '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final]);
 } else {
-  ff(['-i', joined, '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final]);
+  ff(['-i', joined, '-c:v', 'copy', '-af', `loudnorm=I=${LUFS}:TP=-1.5:LRA=11`, '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final]);
 }
 
 fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify({

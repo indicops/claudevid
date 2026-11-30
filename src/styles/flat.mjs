@@ -46,5 +46,6 @@ export default {
   .meter span{font-size:44px}.meter .bar{background:#fff;border-radius:30px;overflow:hidden}.meter .bar i{background:var(--acc)}
   .prog{position:absolute;bottom:64px;left:0;right:0;display:flex;justify-content:center;gap:14px}
   .prog i{width:46px;height:14px;border-radius:7px;background:#d8d0c2}.prog i.on{background:#1f2a44;width:70px}
-  .stat.long b{font-size:150px}`,
+  .stat.long b{font-size:150px}
+  .bubble{--hl:var(--acc)}`,
 };

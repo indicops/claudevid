@@ -30,11 +30,16 @@ You are the scriptwriter for this channel. Everything is local and free: you wri
    | `brick` | toy-brick mosaics on studded plates (never use the LEGO name/logo) | `videos/lok-sabha-vs-rajya-sabha` | `characters`: emoji |
    | `flat` | pastel flat-vector cards, Twemoji illustrations | `videos/money-bill` | `characters`: emoji |
    | `pixel` | true pixel art, RPG dialog with typewriter text, game framing | `videos/no-confidence-motion` | `characters`: emoji |
+   | `techui` | dark dashboard: grid, warm glow, STEP pills, glowing icon tiles, live timecode | `style_sheets/tech-explainer.json` | `icons` (Lucide) or `characters` |
    Every scene: `headline`, `narration`, plus optional `sfx` (≤ 10 chars), `stat` `{ "big": "33%", "label": "…" }`,
    `meter` `{ "label": "…", "from": 100, "value": 40 }` (animated bar), `"bg": "parliament"`, `theme` (0–5).
    Characters: women/neutral figures with skin tone 🏽 by default, never real people.
    Make it a STORY, not a list: hook → background/history → turning point → numbers → what it means → what's next → CTA. Specific dates and vote counts beat generic statements.
    `"style": "slides"` is the older plain look.
+   **Edit rules come from `style_sheet.json`** (channel default): word-pop captions synced to the voice (≤ 4 words on screen,
+   spoken word highlighted), punch-in zoom on every caption change, synthesized SFX (whoosh on panel change, sub-hit when a
+   stat/meter lands, pop on sfx bursts), −14 LUFS. A video can use another sheet: `"styleSheet": "style_sheets/<name>.json"`
+   (made by the clone-style skill), or override single keys: `"styleSheet": { "sfx": { "volume": 0.3 } }`.
 5. **Preview first**: `PREVIEW=auto node src/render.mjs videos/<slug>` writes one still per scene to `videos/<slug>/out/preview-*.png` in ~15 s. Look at them, fix overlaps/overflow, then do the full render: `node src/render.mjs videos/<slug>` (≈ 2 min).
 6. **Check it**: grab frames with `ffmpeg -ss 3 -i videos/<slug>/out/final.mp4 -frames:v 1 /tmp/f.png`, look at them before showing the user. Delete `out/preview-*.png` afterwards.
 7. **Don't upload automatically.** Tell the user the path and the upload commands; upload only when they say so:

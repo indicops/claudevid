@@ -59,5 +59,6 @@ export default {
   .seal .ring{position:absolute;inset:14px;border-radius:50%;border:2px dashed ${GOLD};opacity:.8}
   .seal span{font-size:50px;color:#ffe9a8;text-align:center;line-height:1.1;max-width:78%}
   .meter span{font-size:44px;color:${GOLD}}.meter .bar{border:2px solid ${GOLD};height:40px}.meter .bar i{background:linear-gradient(90deg,#b8913f,#f6e0a0)}
-  .stat.long b{font-size:180px}`,
+  .stat.long b{font-size:180px}
+  .bubble{--hl:#ffe08a}`,
 };

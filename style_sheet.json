@@ -1,0 +1,24 @@
+{
+  "name": "Indicopstube default",
+  "notes": "Channel-wide edit rules applied to every video. A script can override any key with \"styleSheet\": { ... }. /clone-style writes sheets like this from reference reels.",
+  "captions": {
+    "mode": "word-pop",
+    "maxWords": 4,
+    "highlightScale": 1.18,
+    "dimUnspoken": 0.35
+  },
+  "pacing": {
+    "punchIn": true,
+    "punchZoom": 1.05,
+    "punchDur": 0.22
+  },
+  "sfx": {
+    "enabled": true,
+    "transition": "whoosh",
+    "emphasis": "hit",
+    "burst": "pop",
+    "volume": 0.5
+  },
+  "music": { "volume": 0.1 },
+  "loudness": -14
+}

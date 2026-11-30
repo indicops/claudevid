@@ -1,0 +1,25 @@
+{
+  "name": "tech-explainer",
+  "source": "Measured from 1 reference reel (assets/reference/aadityanishaad, analysis only — footage not reused).",
+  "measured": {
+    "visual_beat_every_s": 4.28,
+    "hard_cuts": 0,
+    "loudness_lufs": -14.1,
+    "brightness": 0.09,
+    "saturation": 0.28,
+    "speech_ratio": 0.94
+  },
+  "look": {
+    "background": "near-black #0b0b0e with faint 60px grid and dust",
+    "accent": "warm orange glow behind titles, orange #ff8a4c highlights",
+    "typography": "heavy geometric sans titles, monospace labels (STEP 02 · …), Hindi + English mix",
+    "layout": "step pill → big title → cards/tiles that build up one by one → check-marks",
+    "chrome": "top progress bar + chapter label + running timecode"
+  },
+  "style": "techui",
+  "captions": { "mode": "word-pop", "maxWords": 4, "highlightScale": 1.12, "dimUnspoken": 0.4 },
+  "pacing": { "punchIn": true, "punchZoom": 1.03, "punchDur": 0.3 },
+  "sfx": { "enabled": true, "transition": "whoosh", "emphasis": "hit", "burst": "pop", "volume": 0.4 },
+  "music": { "volume": 0.08 },
+  "loudness": -14
+}

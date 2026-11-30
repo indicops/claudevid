@@ -49,5 +49,6 @@ export default {
   .meter span{font-size:46px;color:#fff;text-shadow:3px 3px 0 #000}.meter .bar{background:#1b2a34;border-radius:10px;padding:8px}.meter .bar i{background:#c91a09;border-radius:6px}
   .prog{position:absolute;bottom:60px;left:0;right:0;display:flex;justify-content:center;gap:18px}
   .prog i{width:56px;height:34px;border-radius:6px;background:#f4f4f4;box-shadow:inset 0 -7px 0 rgba(0,0,0,.2)}.prog i.on{background:#f2cd37}
-  .stat.long b{font-size:140px}`,
+  .stat.long b{font-size:140px}
+  .bubble{--hl:#c91a09}`,
 };

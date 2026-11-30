@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 
 export const W = 1080, H = 1920;
-export const ANIM_STYLES = ['comic', 'gold', 'brick', 'flat', 'pixel'];
+export const ANIM_STYLES = ['comic', 'gold', 'brick', 'flat', 'pixel', 'techui'];
 
 // ---------- helpers shared by styles ----------
 export const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -57,14 +57,14 @@ export function parliament(mode = 'ink', { color = '#000', cls = 'bgart', delay 
 export const svgDataUrl = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.replace(/class="[^"]*"/, '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" '));
 
 // ---------- page + engine ----------
-function pageHtml(style, spec, scenes, timeline) {
+function pageHtml(style, spec, scenes, timeline, sheet = {}) {
   const panels = scenes.map((sc, i) => {
     const stat = sc.stat ? `<div class="stat${String(sc.stat.big).length > 4 ? ' long' : ''}"><b>${esc(sc.stat.big)}</b>${sc.stat.label ? `<span>${esc(sc.stat.label)}</span>` : ''}</div>` : '';
     const meter = sc.meter ? `<div class="meter" data-from="${sc.meter.from ?? sc.meter.value}" data-to="${sc.meter.value}"><span>${esc(sc.meter.label)}</span><div class="bar"><i></i></div></div>` : '';
     const sfx = sc.sfx ? `<div class="sfx${sc.stat || sc.meter ? ' low' : ''}">${style.sfx(sc)}</div>` : '';
-    return `<section class="panel" id="p${i}" style="${style.panelVars(sc, i)}">${style.decor(sc, i)}
+    return `<section class="panel" id="p${i}" style="${style.panelVars(sc, i)}"><div class="cam">${style.decor(sc, i)}
       <div class="col"><div class="capbox">${sc.headline}</div>${stat}${meter}<div class="spacer"></div>
-      <div class="bubble"><p></p></div><div class="chars">${style.chars(sc, i)}</div></div>${sfx}</section>`;
+      <div class="bubble"><p></p></div><div class="chars">${style.chars(sc, i)}</div></div>${sfx}</div></section>`;
   }).join('');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   ${style.fonts}
@@ -80,12 +80,18 @@ function pageHtml(style, spec, scenes, timeline) {
   .sfx{position:absolute;z-index:4}
   .meter{margin-top:60px;width:86%}.meter .bar{height:60px;margin-top:12px}.meter .bar i{display:block;height:100%;width:0}
   canvas.mosaic{display:block}
+  .cam{position:absolute;inset:0;transform-origin:50% 78%}
+  .bubble .w{display:inline-block;transform-origin:50% 75%;padding:0 .09em}
+  .bubble .w:not(.said){opacity:${sheet.captions?.dimUnspoken ?? 0.35}}
+  .bubble .w.on{color:var(--hl,#e63946)}
   ${style.css}
   </style></head><body>${style.chrome(spec, scenes)}
   <div class="stage">${panels}</div>
   <script>
   const TL = ${JSON.stringify(timeline)};
-  const CFG = ${JSON.stringify(style.cfg)};
+  const CFG = ${JSON.stringify({ ...style.cfg,
+    words: sheet.captions?.mode === 'word-pop', hs: sheet.captions?.highlightScale ?? 1.18,
+    punch: !!sheet.pacing?.punchIn, pz: sheet.pacing?.punchZoom ?? 1.05, pd: sheet.pacing?.punchDur ?? 0.22 })};
   const PALS = {
     pico: ['#000000','#1D2B53','#7E2553','#008751','#AB5236','#5F574F','#C2C3C7','#FFF1E8','#FF004D','#FFA300','#FFEC27','#00E436','#29ADFF','#83769C','#FF77A8','#FFCCAA'],
     brick: ['#f4f4f4','#a0a5a9','#6c6e68','#1b2a34','#c91a09','#720e0f','#fe8a18','#f2cd37','#e4cd9e','#958a73','#583927','#82422a','#bbe90b','#237841','#4b9f4a','#0a3463','#0055bf','#5a93db','#9fc3e9','#81007b','#fc97ac','#d09168','#aa7d55','#f6d7b3'],
@@ -143,9 +149,11 @@ function pageHtml(style, spec, scenes, timeline) {
     });
     return { el, draws, spin: [...el.querySelectorAll('.spin')], drift: [...el.querySelectorAll('.drift')], scroll: [...el.querySelectorAll('.scroll')],
       cap: el.querySelector('.capbox'), stat: el.querySelector('.stat'), meter: el.querySelector('.meter'), sfx: el.querySelector('.sfx'),
-      bub: el.querySelector('.bubble'), txt: el.querySelector('.bubble p'), chars: [...el.querySelectorAll('.ch')], last: '' };
+      bub: el.querySelector('.bubble'), txt: el.querySelector('.bubble p'), chars: [...el.querySelectorAll('.ch')], last: '',
+      cam: el.querySelector('.cam'), lastC: -2, spans: [] };
   });
   const dots = [...document.querySelectorAll('.prog i')];
+  const tc = document.querySelector('.tc');
   window.render = (t) => {
     let i = TL.length - 1; while (i > 0 && t < TL[i].start) i--;
     const s = TL[i], local = t - s.start, p = P[i];
@@ -183,7 +191,29 @@ function pageHtml(style, spec, scenes, timeline) {
     });
     let c = -1; s.chunks.forEach((ch, k) => { if (t >= ch.start) c = k; });
     p.bub.style.visibility = c >= 0 ? 'visible' : 'hidden';
-    if (c >= 0) {
+    if (CFG.punch) { // alternate punch-in / punch-out on every caption change ("cuts")
+      const ch = s.chunks[Math.max(c, 0)], k = Math.max(c, 0);
+      const from = k === 0 ? 1 : (k % 2 ? 1 : CFG.pz), to = k % 2 ? CFG.pz : 1;
+      const z = c < 0 ? 1 : from + (to - from) * outC((t - ch.start) / CFG.pd);
+      p.cam.style.transform = 'scale(' + z.toFixed(4) + ') translateX(' + ((z - 1) * (k % 4 === 1 ? -40 : 40)).toFixed(1) + 'px)';
+    }
+    if (c >= 0 && CFG.words && s.chunks[c].words) {
+      const ch = s.chunks[c];
+      if (c !== p.lastC) {
+        p.txt.innerHTML = ''; p.spans = ch.words.map((w, k) => { const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w.w;
+          p.txt.appendChild(sp); if (k < ch.words.length - 1) p.txt.appendChild(document.createTextNode(' ')); return sp; });
+        p.lastC = c;
+      }
+      let cur = -1; ch.words.forEach((w, k) => { if (t >= w.start) cur = k; });
+      p.spans.forEach((sp, k) => {
+        sp.className = 'w' + (k <= cur ? ' said' : '') + (k === cur ? ' on' : '');
+        const a = k === cur ? 1 - clamp((t - ch.words[k].start) / 0.3) : 0;
+        sp.style.transform = k === cur ? 'scale(' + (1 + (CFG.hs - 1) * (0.55 + 0.45 * a)).toFixed(3) + ')' : 'none';
+      });
+      const a = (t - ch.start) / .25;
+      if (CFG.bubble === 'fade') { p.bub.style.opacity = outC(a); p.bub.style.transform = 'translateY(' + (1 - outC(a)) * 24 + 'px)'; }
+      else if (CFG.bubble !== 'type') p.bub.style.transform = 'scale(' + (0.8 + 0.2 * back(clamp(a))) + ')';
+    } else if (c >= 0) {
       const ch = s.chunks[c];
       let text = ch.text;
       if (CFG.bubble === 'type') {
@@ -196,17 +226,18 @@ function pageHtml(style, spec, scenes, timeline) {
       if (CFG.bubble === 'fade') { p.bub.style.opacity = outC(a); p.bub.style.transform = 'translateY(' + (1 - outC(a)) * 24 + 'px)'; }
     }
     dots.forEach((d, j) => d.className = j <= i ? 'on' : '');
+    if (tc) tc.textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + (t % 60).toFixed(1).padStart(4, '0');
   };
   </script></body></html>`;
 }
 
-export async function renderAnimated({ browser, styleName, spec, scenes, timeline, total, fps = 30, outVideo, tmp }) {
+export async function renderAnimated({ browser, styleName, spec, scenes, timeline, total, fps = 30, outVideo, tmp, sheet = {} }) {
   const style = (await import(`./styles/${styleName}.mjs`)).default;
   const scale = style.scale || 1;
   const page = await browser.newPage();
   await page.setViewport({ width: Math.round(W * scale), height: Math.round(H * scale) });
   const html = path.join(tmp, 'anim.html');
-  fs.writeFileSync(html, pageHtml(style, spec, scenes, timeline));
+  fs.writeFileSync(html, pageHtml(style, spec, scenes, timeline, sheet));
   page.on('pageerror', (e) => console.error('page error:', e.message));
   await page.goto('file://' + html, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
