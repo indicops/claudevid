@@ -22,13 +22,21 @@ You are the scriptwriter for this channel. Everything is local and free: you wri
    - Write numbers as words in Hindi narration (the TTS reads digits poorly). Use simple, spoken language.
    - Facts must be accurate. If unsure, verify with web search first or leave the claim out. Never imitate a real person's voice or make up quotes.
    - Voice is always FEMALE. With `ELEVENLABS_API_KEY` in `.env`, ElevenLabs is used automatically (voice from `ELEVENLABS_VOICE_ID`; `node src/voices.mjs` lists female voices). Without it, the free fallback is `"voice": "Lekha"` (female Hindi). Never pick a male voice unless the user asks.
-4. **Style** — prefer `"style": "comic"` (animated comic-book panels; see `videos/nari-shakti-adhiniyam/script.json`). Comic scenes take:
-   `headline`, `narration`, `characters` (1–3 emoji, use women/neutral figures with skin tone 🏽, never real people), optional `sfx` (≤ 10 chars Hindi exclamation),
-   optional `stat` `{ "big": "33%", "label": "आरक्षित सीटें" }` for a key number, optional `"bg": "parliament"`, and `theme` (0–5) to vary colours.
+4. **Style** — animated styles (engine `src/anim.mjs`, packs in `src/styles/`). Pick one the user asks for, or vary them across a batch:
+   | style | look | example | characters field |
+   |---|---|---|---|
+   | `comic` | comic-book panels, starbursts, speech bubbles | `videos/nari-shakti-adhiniyam` | `characters`: emoji |
+   | `gold` | midnight navy + gold line art that draws itself, serif, elegant fades | `videos/question-hour` | `icons`: Lucide names (`ls node_modules/lucide-static/icons`) |
+   | `brick` | toy-brick mosaics on studded plates (never use the LEGO name/logo) | `videos/lok-sabha-vs-rajya-sabha` | `characters`: emoji |
+   | `flat` | pastel flat-vector cards, Twemoji illustrations | `videos/money-bill` | `characters`: emoji |
+   | `pixel` | true pixel art, RPG dialog with typewriter text, game framing | `videos/no-confidence-motion` | `characters`: emoji |
+   Every scene: `headline`, `narration`, plus optional `sfx` (≤ 10 chars), `stat` `{ "big": "33%", "label": "…" }`,
+   `meter` `{ "label": "…", "from": 100, "value": 40 }` (animated bar), `"bg": "parliament"`, `theme` (0–5).
+   Characters: women/neutral figures with skin tone 🏽 by default, never real people.
    Make it a STORY, not a list: hook → background/history → turning point → numbers → what it means → what's next → CTA. Specific dates and vote counts beat generic statements.
    `"style": "slides"` is the older plain look.
-5. **Render**: `node src/render.mjs videos/<slug>` (slides ≈ 15 s, comic ≈ 2 min).
-6. **Check it**: grab frames with `ffmpeg -ss 3 -i videos/<slug>/out/final.mp4 -frames:v 1 /tmp/f.png`, look at them, and fix overflowing text (shorten the headline or caption) before showing the user.
+5. **Preview first**: `PREVIEW=auto node src/render.mjs videos/<slug>` writes one still per scene to `videos/<slug>/out/preview-*.png` in ~15 s. Look at them, fix overlaps/overflow, then do the full render: `node src/render.mjs videos/<slug>` (≈ 2 min).
+6. **Check it**: grab frames with `ffmpeg -ss 3 -i videos/<slug>/out/final.mp4 -frames:v 1 /tmp/f.png`, look at them before showing the user. Delete `out/preview-*.png` afterwards.
 7. **Don't upload automatically.** Tell the user the path and the upload commands; upload only when they say so:
    - `node src/upload-youtube.mjs videos/<slug>` (private) / `--public` / `--schedule <ISO time>`
    - `node src/upload-instagram.mjs videos/<slug>`

@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import puppeteer from 'puppeteer-core';
 import 'dotenv/config';
 import { synth, provider } from './tts.mjs';
-import { renderComic } from './comic.mjs';
+import { renderAnimated, ANIM_STYLES } from './anim.mjs';
 
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const W = 1080, H = 1920, FPS = 30;
@@ -110,11 +110,14 @@ for (const [i, sc] of scenes.entries()) {
 console.log('');
 
 const joined = path.join(tmp, 'joined.mp4');
-if (style === 'comic') {
+let credit = '';
+if (ANIM_STYLES.includes(style)) {
   // 2a. One continuous animated video for all panels + concatenated narration
+  credit = (await import(`./styles/${style}.mjs`)).default.credit || '';
   const timeline = voiced.map((v) => ({ start: v.start, dur: v.dur, chunks: v.caps.map((c) => ({ text: c.text, start: v.start + c.at })) }));
-  const vid = path.join(tmp, 'comic.mp4');
-  await renderComic({ browser, spec, scenes, timeline, total: clock, fps: FPS, outVideo: vid, tmp });
+  const vid = path.join(tmp, 'anim.mp4');
+  await renderAnimated({ browser, styleName: style, spec, scenes, timeline, total: clock, fps: FPS, outVideo: vid, tmp });
+  if (process.env.PREVIEW) { await browser.close(); process.exit(0); }
   const audio = path.join(tmp, 'audio.wav');
   ff([...voiced.flatMap((v) => ['-i', v.wav]), '-filter_complex', `${voiced.map((_, i) => `[${i}:a]`).join('')}concat=n=${voiced.length}:v=0:a=1[a]`, '-map', '[a]', audio]);
   ff(['-i', vid, '-i', audio, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', joined]);
@@ -146,7 +149,7 @@ if (style === 'comic') {
 }
 
 // 3. Thumbnail (16:9 for YouTube, also usable as IG cover)
-await shot(slideHtml({ theme: THEMES[0], headline: spec.thumbnailText || spec.title, emoji: scenes[0].emoji || scenes[0].characters?.[0],
+await shot(slideHtml({ theme: THEMES[0], headline: spec.thumbnailText || spec.title, emoji: scenes[0].emoji || scenes[0].characters?.[0] || '🏛️',
   caption: '', handle: '', idx: -1, total: 0 })
   .replace('font-size:300px;margin:auto 0', 'font-size:170px;margin:30px 0 0')
   .replace(/padding:180px 80px 220px/, 'padding:90px 60px;justify-content:center')
@@ -168,7 +171,7 @@ if (track) {
 }
 
 fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify({
-  title: spec.title, description: spec.description, tags: spec.tags || [], hashtags: spec.hashtags || [],
+  title: spec.title, description: [spec.description, credit].filter(Boolean).join('\n'), tags: spec.tags || [], hashtags: spec.hashtags || [],
 }, null, 2));
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\n✅ ${final}  (${duration(final).toFixed(1)}s)${track ? '  music: ' + path.basename(track) : ''}`);

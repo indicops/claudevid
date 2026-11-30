@@ -13,8 +13,16 @@
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.0",
     "@fontsource/bangers": "^5.3.0",
+    "@fontsource/bungee": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/hind": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0",
+    "@fontsource/press-start-2p": "^5.3.0",
+    "@fontsource/tiro-devanagari-hindi": "^5.3.0",
+    "@twemoji/svg": "^15.0.0",
     "dotenv": "^18.0.10",
     "googleapis": "^190.0.0",
+    "lucide-static": "^1.84.0",
     "puppeteer-core": "^25.19.0"
   }
 }
