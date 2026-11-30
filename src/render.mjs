@@ -28,7 +28,12 @@ const esc = (s = '') => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;'
 // Split narration into on-screen caption chunks: break at sentence/clause marks,
 // then split long clauses evenly so each chunk is <= ~7 words.
 function chunks(text, max = 7) {
-  const clauses = text.trim().split(/(?<=[।?!.,])\s+/).filter(Boolean);
+  const raw = text.trim().split(/(?<=[।?!.,])\s+/).filter(Boolean);
+  const clauses = []; // merge tiny clauses (< 3 words) into the next one
+  for (const c of raw) {
+    const prev = clauses.at(-1);
+    if (prev && prev.split(/\s+/).length < 3) clauses[clauses.length - 1] = prev + ' ' + c; else clauses.push(c);
+  }
   return clauses.flatMap((c) => {
     const w = c.split(/\s+/); const parts = Math.ceil(w.length / max); const size = Math.ceil(w.length / parts);
     return Array.from({ length: parts }, (_, i) => w.slice(i * size, (i + 1) * size).join(' '));
