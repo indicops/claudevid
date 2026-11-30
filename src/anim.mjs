@@ -80,7 +80,7 @@ function pageHtml(style, spec, scenes, timeline, sheet = {}) {
   .sfx{position:absolute;z-index:4}
   .meter{margin-top:60px;width:86%}.meter .bar{height:60px;margin-top:12px}.meter .bar i{display:block;height:100%;width:0}
   canvas.mosaic{display:block}
-  .cam{position:absolute;inset:0;transform-origin:50% 78%}
+  .cam{position:absolute;inset:0;transform-origin:50% 62%}
   .bubble .w{display:inline-block;transform-origin:50% 75%;padding:0 .09em}
   .bubble .w:not(.said){opacity:${sheet.captions?.dimUnspoken ?? 0.35}}
   .bubble .w.on{color:var(--hl,#e63946)}

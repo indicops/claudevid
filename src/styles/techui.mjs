@@ -31,7 +31,7 @@ export default {
   .label{position:absolute;top:124px;left:60px;font-family:PopL,PopD;font-size:28px;color:#ff8a4c;letter-spacing:1px}
   .stage{top:190px;bottom:110px}
   .glow{position:absolute;left:50%;top:-120px;width:1100px;height:700px;margin-left:-550px;background:radial-gradient(ellipse at center,rgba(255,138,76,.32),rgba(255,138,76,.08) 45%,transparent 70%)}
-  .col{padding-top:30px}
+  .col{padding-top:60px}
   .capbox{text-align:center;font-size:74px;line-height:1.18;max-width:96%;font-family:PopX,PopL,PopD}
   .capbox:before{content:var(--n);display:table;margin:0 auto 30px;font-family:Mono;font-size:28px;letter-spacing:2px;color:var(--acc);
     border:2px solid var(--acc);border-radius:999px;padding:10px 26px 8px;background:rgba(0,0,0,.4)}

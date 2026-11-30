@@ -228,6 +228,7 @@ app.post('/api/generate', wrap((req, res) => {
     (sty === 'gold' || sty === 'techui' ? 'Give every scene an "icons" array of 1-2 Lucide icon names (e.g. landmark, scale, gavel, vote, users, clock, file-text, coins, shield, star). ' : 'Give every scene a "characters" array of 1-3 emoji. ') +
     (notes ? `Extra instructions from the producer: ${notes}\n` : '') +
     `Verify any facts you are not sure about with web search; leave out anything you cannot verify. ` +
+    `Also include a top-level "slug": a short English kebab-case id for the folder (e.g. "anti-defection-law"). ` +
     `Respond with ONLY the JSON object — no markdown fences, no commentary.`;
   const j = createJob('generate', null, `AI script: ${topic.trim().slice(0, 60)}`, async (j) => {
     j.stage = 'Claude is writing the script';
@@ -246,8 +247,9 @@ app.post('/api/generate', wrap((req, res) => {
     const m = text.match(/\{[\s\S]*\}/); if (!m) throw new Error('Claude did not return a script');
     const script = JSON.parse(m[0]); script.style = sty; script.handle = st.handle; script.series = script.series || st.series;
     validateScript(script);
-    const slug = uniqueSlug(slugify(script.title?.replace(/#\w+/g, '') || topic) || 'video');
-    const s2 = /^[a-z0-9]/.test(slug) ? slug : uniqueSlug('video');
+    const wanted = SLUG.test(script.slug || '') ? script.slug : slugify(script.title?.replace(/#\w+/g, '') || topic);
+    delete script.slug;
+    const s2 = uniqueSlug(wanted && wanted !== 'video' ? wanted : `video-${Date.now().toString(36)}`);
     writeJSON(path.join(VIDEOS, s2, 'script.json'), script); j.slug = s2;
     return { slug: s2 };
   }, false);
