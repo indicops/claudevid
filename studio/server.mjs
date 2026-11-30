@@ -102,7 +102,8 @@ async function pump() {
 }
 function runProc(j, cmd, args, env = {}, onLine = () => {}) {
   return new Promise((resolve, reject) => {
-    const p = spawn(cmd, args, { cwd: ROOT, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+    const merged = { ...process.env, ...env }; for (const [k, v] of Object.entries(merged)) if (v === null) delete merged[k];
+    const p = spawn(cmd, args, { cwd: ROOT, env: merged, stdio: ['ignore', 'pipe', 'pipe'] });
     j.proc = p; let buf = ''; let all = '';
     const feed = (d) => {
       buf += d.toString(); all += d.toString();
@@ -231,7 +232,9 @@ app.post('/api/generate', wrap((req, res) => {
   const j = createJob('generate', null, `AI script: ${topic.trim().slice(0, 60)}`, async (j) => {
     j.stage = 'Claude is writing the script';
     let out;
-    try { out = await runProc(j, 'claude', ['-p', prompt, '--output-format', 'json', '--allowedTools', 'WebSearch,WebFetch'], {}, () => {}); }
+    try { // Strip variables inherited from a Claude desktop/agent session so the CLI uses the user's own login.
+      const clean = Object.fromEntries(Object.keys(process.env).filter((k) => /^(CLAUDE|ANTHROPIC_)/.test(k)).map((k) => [k, null]));
+      out = await runProc(j, 'claude', ['-p', prompt, '--output-format', 'json', '--allowedTools', 'WebSearch,WebFetch'], clean, () => {}); }
     catch (e) {
       const raw = e.output || ''; let msg = '';
       try { msg = JSON.parse(raw.slice(raw.indexOf('{'))).result || ''; } catch {}
