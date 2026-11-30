@@ -1,5 +1,21 @@
 # Video Studio: free, local Shorts/Reels generator
 
+## Studio app (recommended)
+
+```bash
+cd ~/dev/video-studio && npm run studio
+```
+
+Then open **http://localhost:8440**. It's bound to this Mac only.
+- **Library**: every video with status (draft, rendered, needs re-render, on YouTube), search, and filters.
+- **Create**: type a topic and Claude (via the `claude` CLI on your plan) writes a fact-checked script in any style. Or start blank.
+- **Workspace**: scene list, scene editor (headline highlight, narration timing, characters/icons, callouts), 15-second storyboard, full render with live progress, in-browser player, download, YouTube upload.
+- **Styles**: the six visual styles plus channel edit rules (captions, pacing, SFX, loudness).
+- **Settings**: handle, series, default style/language, ElevenLabs voice picker with samples, YouTube status, and tool checks.
+
+Renders run one at a time in a queue; uploads and AI scripts run alongside. `npm run studio:serve` skips the UI rebuild.
+
+
 Claude writes the script → macOS voice (`say`) → headless Chrome slides → ffmpeg → `final.mp4` + `thumbnail.png`.
 No paid services. Everything runs on this Mac.
 

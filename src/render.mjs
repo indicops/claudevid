@@ -199,3 +199,5 @@ fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify({
 }, null, 2));
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\n✅ ${final}  (${duration(final).toFixed(1)}s)${track ? '  music: ' + path.basename(track) : ''}`);
+
+process.exit(0); // don’t let lingering keep-alive sockets hold the process open

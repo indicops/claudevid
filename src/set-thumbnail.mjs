@@ -20,3 +20,5 @@ auth.on('tokens', (t) => fs.writeFileSync(tokenFile, JSON.stringify({ ...JSON.pa
 
 await google.youtube({ version: 'v3', auth }).thumbnails.set({ videoId: id, media: { body: fs.createReadStream(img) } });
 console.log(`✅ thumbnail set on https://youtu.be/${id}`);
+
+process.exit(0);

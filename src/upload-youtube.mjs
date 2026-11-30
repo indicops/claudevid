@@ -69,3 +69,5 @@ if (fs.existsSync(thumb)) {
   catch (e) { console.log('thumbnail skipped (channel must be phone-verified):', e.message); }
 }
 fs.writeFileSync(path.join(out, 'youtube.json'), JSON.stringify({ id, url: `https://youtu.be/${id}`, at: new Date() }, null, 2));
+
+process.exit(0);

@@ -1,0 +1,311 @@
+// Video Studio — local web app server (http://localhost:8440).
+// Serves the React UI (studio/web/dist) + a JSON API over the existing CLI pipeline:
+// render.mjs (preview/render), upload-youtube.mjs, set-thumbnail.mjs, and `claude -p` for script writing.
+// Security: binds to 127.0.0.1 only, rejects non-localhost Host headers (DNS rebinding) and
+// cross-origin / header-less writes (CSRF). Secrets in .env never leave the server.
+import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn, execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const VIDEOS = path.join(ROOT, 'videos');
+const DIST = path.join(ROOT, 'studio', 'web', 'dist');
+const SETTINGS = path.join(ROOT, 'studio', 'settings.json');
+const PORT = +(process.env.STUDIO_PORT || 8440);
+const STYLES = ['comic', 'gold', 'brick', 'flat', 'pixel', 'techui', 'slides'];
+const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+const app = express();
+app.disable('x-powered-by');
+app.use(express.json({ limit: '2mb' }));
+
+// ---- security ----
+const LOCAL = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
+app.use((req, res, next) => {
+  if (!LOCAL.test(req.headers.host || '')) return res.status(403).send('Forbidden host');
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    const o = req.headers.origin;
+    if (o && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) return res.status(403).json({ error: 'Cross-origin request blocked' });
+    if (req.headers['x-studio'] !== '1') return res.status(403).json({ error: 'Missing X-Studio header' });
+  }
+  res.set('X-Content-Type-Options', 'nosniff');
+  next();
+});
+
+// ---- helpers ----
+const readJSON = (f, d = null) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
+const writeJSON = (f, j) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(j, null, 2) + '\n'); };
+const vdir = (slug) => { if (!SLUG.test(slug)) throw Object.assign(new Error('Invalid video id'), { status: 400 }); return path.join(VIDEOS, slug); };
+const settings = () => ({ handle: '@Indicopstube', series: 'संसद की कहानी', defaultStyle: 'comic', language: 'Hindi', ...readJSON(SETTINGS, {}) });
+const durCache = new Map();
+function duration(f) {
+  const st = fs.statSync(f); const k = f + st.mtimeMs;
+  if (!durCache.has(k)) {
+    try { durCache.set(k, parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString())); }
+    catch { durCache.set(k, null); }
+  }
+  return durCache.get(k);
+}
+function previews(slug) {
+  const out = path.join(vdir(slug), 'out');
+  if (!fs.existsSync(out)) return [];
+  return fs.readdirSync(out).filter((f) => /^preview-[\d.]+\.png$/.test(f))
+    .map((f) => ({ t: parseFloat(f.slice(8, -4)), url: `/media/${slug}/out/${f}?v=${Math.round(fs.statSync(path.join(out, f)).mtimeMs)}` }))
+    .sort((a, b) => a.t - b.t);
+}
+function summary(slug) {
+  const d = vdir(slug); const spec = readJSON(path.join(d, 'script.json'), {});
+  const final = path.join(d, 'out', 'final.mp4'); const thumb = path.join(d, 'out', 'thumbnail.png');
+  const hasFinal = fs.existsSync(final); const yt = readJSON(path.join(d, 'out', 'youtube.json'));
+  const scriptM = fs.existsSync(path.join(d, 'script.json')) ? fs.statSync(path.join(d, 'script.json')).mtimeMs : 0;
+  const finalM = hasFinal ? fs.statSync(final).mtimeMs : 0;
+  const words = (spec.scenes || []).reduce((s, x) => s + (x.narration || '').split(/\s+/).filter(Boolean).length, 0);
+  return {
+    slug, title: spec.title || slug, style: spec.style || 'slides', scenes: (spec.scenes || []).length, words,
+    estSeconds: Math.round(words / 2.4 + (spec.scenes || []).length * 0.4),
+    updatedAt: Math.max(scriptM, finalM), rendered: hasFinal, stale: hasFinal && scriptM > finalM + 1000,
+    duration: hasFinal ? duration(final) : null,
+    finalUrl: hasFinal ? `/media/${slug}/out/final.mp4?v=${Math.round(finalM)}` : null,
+    thumbUrl: fs.existsSync(thumb) ? `/media/${slug}/out/thumbnail.png?v=${Math.round(fs.statSync(thumb).mtimeMs)}` : null,
+    youtube: yt, running: [...jobs.values()].find((j) => j.slug === slug && (j.status === 'running' || j.status === 'queued'))?.id || null,
+  };
+}
+const listSlugs = () => fs.readdirSync(VIDEOS).filter((s) => SLUG.test(s) && fs.existsSync(path.join(VIDEOS, s, 'script.json')));
+const wrap = (fn) => (req, res) => Promise.resolve(fn(req, res)).catch((e) => res.status(e.status || 500).json({ error: e.message }));
+
+// ---- jobs ----
+const jobs = new Map(); const listeners = new Map(); const heavyQueue = []; let heavyBusy = false;
+function jobPublic(j) { const { proc, ...rest } = j; return { ...rest, log: j.log.slice(-200) }; }
+function emit(j) { j.updatedAt = Date.now(); for (const fn of listeners.get(j.id) || []) fn(jobPublic(j)); for (const fn of listeners.get('*') || []) fn(jobPublic(j)); }
+function createJob(kind, slug, label, runner, heavy = true) {
+  const j = { id: crypto.randomUUID().slice(0, 8), kind, slug, label, status: 'queued', progress: 0, stage: 'Queued', log: [], result: null, error: null, createdAt: Date.now() };
+  jobs.set(j.id, j); emit(j);
+  const start = async () => {
+    j.status = 'running'; j.stage = 'Starting'; j.startedAt = Date.now(); emit(j);
+    try { j.result = await runner(j); j.status = 'done'; j.progress = 1; j.stage = 'Done'; }
+    catch (e) { j.status = 'error'; j.error = e.message; j.stage = 'Failed'; }
+    j.finishedAt = Date.now(); emit(j);
+  };
+  if (!heavy) start();
+  else { heavyQueue.push(start); pump(); }
+  // keep the last 50 jobs
+  if (jobs.size > 50) for (const [id, x] of jobs) { if (x.status === 'done' || x.status === 'error') { jobs.delete(id); break; } }
+  return j;
+}
+async function pump() {
+  if (heavyBusy || !heavyQueue.length) return;
+  heavyBusy = true; const next = heavyQueue.shift();
+  try { await next(); } finally { heavyBusy = false; pump(); }
+}
+function runProc(j, cmd, args, env = {}, onLine = () => {}) {
+  return new Promise((resolve, reject) => {
+    const p = spawn(cmd, args, { cwd: ROOT, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+    j.proc = p; let buf = ''; let all = '';
+    const feed = (d) => {
+      buf += d.toString(); all += d.toString();
+      const parts = buf.split(/[\r\n]/); buf = parts.pop();
+      for (const line of parts.map((x) => x.trim()).filter(Boolean)) {
+        if (!/frames \d+\/\d+$/.test(line)) j.log.push(line);
+        onLine(line); emit(j);
+      }
+    };
+    p.stdout.on('data', feed); p.stderr.on('data', feed);
+    p.on('close', (code) => { j.proc = null; if (buf.trim()) { j.log.push(buf.trim()); onLine(buf.trim()); }
+      code === 0 ? resolve(all) : reject(Object.assign(new Error(j.log.slice(-3).join(' · ') || `${cmd} exited ${code}`), { output: all })); });
+  });
+}
+function renderProgress(j) {
+  return (line) => {
+    let m;
+    if ((m = line.match(/voice (\d+)\/(\d+)/))) { j.stage = `Voice-over ${m[1]}/${m[2]}`; j.progress = 0.15 * m[1] / m[2]; }
+    else if ((m = line.match(/frames (\d+)\/(\d+)/))) { j.stage = `Animating frames ${m[1]}/${m[2]}`; j.progress = 0.15 + 0.8 * m[1] / m[2]; }
+    else if ((m = line.match(/scene (\d+)\/(\d+)/))) { j.stage = `Slides ${m[1]}/${m[2]}`; j.progress = 0.15 + 0.8 * m[1] / m[2]; }
+    else if (/sfx:/.test(line)) { j.stage = 'Mixing audio'; j.progress = Math.max(j.progress, 0.96); }
+    else if (/preview frames/.test(line)) { j.stage = 'Storyboard ready'; }
+  };
+}
+
+// ---- API: videos ----
+app.get('/api/videos', wrap((req, res) => res.json(listSlugs().map(summary).sort((a, b) => b.updatedAt - a.updatedAt))));
+app.get('/api/videos/:slug', wrap((req, res) => {
+  const d = vdir(req.params.slug); const spec = readJSON(path.join(d, 'script.json'));
+  if (!spec) return res.status(404).json({ error: 'Not found' });
+  res.json({ ...summary(req.params.slug), script: spec, previews: previews(req.params.slug), meta: readJSON(path.join(d, 'out', 'meta.json')) });
+}));
+function validateScript(s) {
+  if (!s || typeof s !== 'object') throw Object.assign(new Error('Script must be an object'), { status: 400 });
+  if (!Array.isArray(s.scenes) || !s.scenes.length) throw Object.assign(new Error('Add at least one scene'), { status: 400 });
+  s.scenes.forEach((sc, i) => { if (!sc.narration?.trim()) throw Object.assign(new Error(`Scene ${i + 1} has no narration`), { status: 400 });
+    if (!sc.headline?.trim()) throw Object.assign(new Error(`Scene ${i + 1} has no headline`), { status: 400 }); });
+  if (s.style && !STYLES.includes(s.style)) throw Object.assign(new Error('Unknown style'), { status: 400 });
+}
+app.put('/api/videos/:slug', wrap((req, res) => {
+  const d = vdir(req.params.slug); if (!fs.existsSync(path.join(d, 'script.json'))) return res.status(404).json({ error: 'Not found' });
+  validateScript(req.body); writeJSON(path.join(d, 'script.json'), req.body); res.json(summary(req.params.slug));
+}));
+const slugify = (t) => (t || 'video').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 50) || 'video';
+function uniqueSlug(base) { let s = SLUG.test(base) ? base : 'video'; let k = 2; while (fs.existsSync(path.join(VIDEOS, s))) s = `${base}-${k++}`; return s; }
+function blankScript(title, style) {
+  const st = settings();
+  return { style: style || st.defaultStyle, series: st.series, handle: st.handle, voice: 'Lekha', rate: 175,
+    title: title || 'Untitled video', thumbnailText: title || 'Untitled',
+    scenes: [{ headline: 'पहला <b>सीन</b>', narration: 'यहाँ अपना पहला वाक्य लिखें।', characters: ['👩🏽‍💼'], icons: ['landmark'] }],
+    description: '\n\nयह वीडियो AI टूल्स (स्क्रिप्ट और आवाज़) की मदद से बनाया गया है।', tags: [], hashtags: ['#shorts'] };
+}
+app.post('/api/videos', wrap((req, res) => {
+  const { title, slug, style } = req.body || {};
+  const s = uniqueSlug(slug && SLUG.test(slug) ? slug : slugify(title));
+  writeJSON(path.join(VIDEOS, s, 'script.json'), blankScript(title, style)); res.json(summary(s));
+}));
+app.post('/api/videos/:slug/duplicate', wrap((req, res) => {
+  const d = vdir(req.params.slug); const spec = readJSON(path.join(d, 'script.json'));
+  const s = uniqueSlug(`${req.params.slug}-copy`); writeJSON(path.join(VIDEOS, s, 'script.json'), { ...spec, title: `${spec.title} (copy)` }); res.json(summary(s));
+}));
+app.post('/api/videos/:slug/archive', wrap((req, res) => {
+  const d = vdir(req.params.slug); const dest = path.join(VIDEOS, '_archive', `${req.params.slug}-${Date.now()}`);
+  fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.renameSync(d, dest); res.json({ ok: true, archivedTo: path.relative(ROOT, dest) });
+}));
+
+// ---- API: jobs ----
+app.post('/api/videos/:slug/preview', wrap((req, res) => {
+  const slug = req.params.slug; const d = vdir(slug);
+  const j = createJob('preview', slug, 'Storyboard preview', async (j) => {
+    for (const f of fs.existsSync(path.join(d, 'out')) ? fs.readdirSync(path.join(d, 'out')) : []) if (f.startsWith('preview-')) fs.rmSync(path.join(d, 'out', f));
+    await runProc(j, process.execPath, ['src/render.mjs', `videos/${slug}`], { PREVIEW: 'auto' }, renderProgress(j));
+    return { previews: previews(slug) };
+  });
+  res.json(jobPublic(j));
+}));
+app.post('/api/videos/:slug/render', wrap((req, res) => {
+  const slug = req.params.slug; vdir(slug);
+  const j = createJob('render', slug, 'Full render', async (j) => {
+    await runProc(j, process.execPath, ['src/render.mjs', `videos/${slug}`], {}, renderProgress(j));
+    return summary(slug);
+  });
+  res.json(jobPublic(j));
+}));
+app.post('/api/videos/:slug/upload', wrap((req, res) => {
+  const slug = req.params.slug; const d = vdir(slug);
+  if (!fs.existsSync(path.join(d, 'out', 'final.mp4'))) return res.status(400).json({ error: 'Render the video first' });
+  const visibility = ['private', 'public'].includes(req.body?.visibility) ? req.body.visibility : 'private';
+  const j = createJob('upload', slug, `YouTube upload (${visibility})`, async (j) => {
+    j.stage = 'Uploading to YouTube';
+    await runProc(j, process.execPath, ['src/upload-youtube.mjs', `videos/${slug}`, ...(visibility === 'public' ? ['--public'] : [])]);
+    return readJSON(path.join(d, 'out', 'youtube.json'));
+  }, false);
+  res.json(jobPublic(j));
+}));
+app.post('/api/jobs/:id/cancel', wrap((req, res) => {
+  const j = jobs.get(req.params.id); if (!j) return res.status(404).json({ error: 'No such job' });
+  if (j.proc) j.proc.kill('SIGTERM'); else if (j.status === 'queued') { j.status = 'error'; j.error = 'Cancelled'; j.stage = 'Cancelled'; emit(j); }
+  res.json({ ok: true });
+}));
+app.get('/api/jobs', (req, res) => res.json([...jobs.values()].map(jobPublic).sort((a, b) => b.createdAt - a.createdAt)));
+app.get('/api/jobs/:id', (req, res) => { const j = jobs.get(req.params.id); j ? res.json(jobPublic(j)) : res.status(404).json({ error: 'No such job' }); });
+app.get('/api/events', (req, res) => { // Server-Sent Events: every job update
+  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' }); res.flushHeaders();
+  const fn = (j) => res.write(`data: ${JSON.stringify(j)}\n\n`);
+  const arr = listeners.get('*') || []; arr.push(fn); listeners.set('*', arr);
+  const ping = setInterval(() => res.write(': ping\n\n'), 20000);
+  req.on('close', () => { clearInterval(ping); listeners.set('*', (listeners.get('*') || []).filter((x) => x !== fn)); });
+});
+
+// ---- API: AI script generation via Claude Code CLI (uses the user's Claude plan, no API key) ----
+app.post('/api/generate', wrap((req, res) => {
+  const { topic, style, scenes = 7, notes = '', language } = req.body || {};
+  if (!topic?.trim()) return res.status(400).json({ error: 'Topic is required' });
+  const st = settings(); const sty = STYLES.includes(style) ? style : st.defaultStyle;
+  const skill = fs.readFileSync(path.join(ROOT, '.claude/skills/make-video/SKILL.md'), 'utf8');
+  const example = fs.readFileSync(path.join(VIDEOS, sty === 'gold' ? 'question-hour' : sty === 'pixel' ? 'no-confidence-motion' : 'nari-shakti-adhiniyam', 'script.json'), 'utf8');
+  const prompt = `You are the scriptwriter for the YouTube channel ${st.handle}. Follow these channel rules:\n\n${skill}\n\n` +
+    `Here is an example script.json in the same format:\n${example}\n\n` +
+    `Write a NEW script.json about: "${topic.trim()}".\nLanguage of narration and on-screen text: ${language || st.language}. ` +
+    `Use "style": "${sty}", "series": "${st.series}", "handle": "${st.handle}", exactly ${Math.min(Math.max(+scenes || 7, 3), 10)} scenes. ` +
+    (sty === 'gold' || sty === 'techui' ? 'Give every scene an "icons" array of 1-2 Lucide icon names (e.g. landmark, scale, gavel, vote, users, clock, file-text, coins, shield, star). ' : 'Give every scene a "characters" array of 1-3 emoji. ') +
+    (notes ? `Extra instructions from the producer: ${notes}\n` : '') +
+    `Verify any facts you are not sure about with web search; leave out anything you cannot verify. ` +
+    `Respond with ONLY the JSON object — no markdown fences, no commentary.`;
+  const j = createJob('generate', null, `AI script: ${topic.trim().slice(0, 60)}`, async (j) => {
+    j.stage = 'Claude is writing the script';
+    let out;
+    try { out = await runProc(j, 'claude', ['-p', prompt, '--output-format', 'json', '--allowedTools', 'WebSearch,WebFetch'], {}, () => {}); }
+    catch (e) {
+      const raw = e.output || ''; let msg = '';
+      try { msg = JSON.parse(raw.slice(raw.indexOf('{'))).result || ''; } catch {}
+      if (/authenticat|oauth|log ?in|not logged/i.test(msg + raw))
+        throw new Error('The Claude command-line tool is signed out. Open Terminal, run `claude`, type /login and sign in, then try again.');
+      throw new Error(msg || e.message);
+    }
+    let text = out; try { const r = JSON.parse(out); if (r.is_error) throw new Error(r.result); text = r.result ?? out; } catch (e) { if (e.message && !/JSON/.test(e.message)) throw e; }
+    const m = text.match(/\{[\s\S]*\}/); if (!m) throw new Error('Claude did not return a script');
+    const script = JSON.parse(m[0]); script.style = sty; script.handle = st.handle; script.series = script.series || st.series;
+    validateScript(script);
+    const slug = uniqueSlug(slugify(script.title?.replace(/#\w+/g, '') || topic) || 'video');
+    const s2 = /^[a-z0-9]/.test(slug) ? slug : uniqueSlug('video');
+    writeJSON(path.join(VIDEOS, s2, 'script.json'), script); j.slug = s2;
+    return { slug: s2 };
+  }, false);
+  res.json(jobPublic(j));
+}));
+
+// ---- API: styles, settings, voices, system ----
+app.get('/api/styles', (req, res) => {
+  const sheets = fs.existsSync(path.join(ROOT, 'style_sheets')) ? fs.readdirSync(path.join(ROOT, 'style_sheets')).filter((f) => f.endsWith('.json')) : [];
+  res.json({ styles: STYLES, sheets: sheets.map((f) => ({ file: `style_sheets/${f}`, ...readJSON(path.join(ROOT, 'style_sheets', f), {}) })),
+    channelSheet: readJSON(path.join(ROOT, 'style_sheet.json'), {}) });
+});
+app.put('/api/stylesheet', wrap((req, res) => {
+  const j = req.body; if (!j || typeof j !== 'object') return res.status(400).json({ error: 'Invalid sheet' });
+  writeJSON(path.join(ROOT, 'style_sheet.json'), j); res.json({ ok: true });
+}));
+app.get('/api/icons', (req, res) => {
+  const dir = path.join(ROOT, 'node_modules/lucide-static/icons');
+  res.json(fs.readdirSync(dir).filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4)));
+});
+app.get('/icons/:name.svg', (req, res) => {
+  if (!/^[a-z0-9-]+$/.test(req.params.name)) return res.status(400).end();
+  res.sendFile(path.join(ROOT, 'node_modules/lucide-static/icons', `${req.params.name}.svg`), (e) => e && res.status(404).end());
+});
+function envGet() { return Object.fromEntries((fs.existsSync(path.join(ROOT, '.env')) ? fs.readFileSync(path.join(ROOT, '.env'), 'utf8') : '').split('\n').filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)])); }
+function envSet(key, val) {
+  const f = path.join(ROOT, '.env'); let s = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+  s = new RegExp(`^${key}=.*$`, 'm').test(s) ? s.replace(new RegExp(`^${key}=.*$`, 'm'), `${key}=${val}`) : s + `\n${key}=${val}\n`;
+  fs.writeFileSync(f, s, { mode: 0o600 });
+}
+app.get('/api/settings', (req, res) => {
+  const env = envGet();
+  res.json({ ...settings(), voiceProvider: env.ELEVENLABS_API_KEY ? 'elevenlabs' : 'macOS say (Lekha)', voiceId: env.ELEVENLABS_VOICE_ID || '',
+    youtube: { clientConfigured: fs.existsSync(path.join(ROOT, 'client_secret.json')), loggedIn: fs.existsSync(path.join(ROOT, '.tokens/youtube.json')) } });
+});
+app.put('/api/settings', wrap((req, res) => {
+  const { handle, series, defaultStyle, language, voiceId } = req.body || {};
+  const cur = readJSON(SETTINGS, {});
+  writeJSON(SETTINGS, { ...cur, ...(handle ? { handle } : {}), ...(series ? { series } : {}), ...(STYLES.includes(defaultStyle) ? { defaultStyle } : {}), ...(language ? { language } : {}) });
+  if (voiceId !== undefined) { if (voiceId && !/^[A-Za-z0-9]{10,40}$/.test(voiceId)) return res.status(400).json({ error: 'Invalid voice id' }); envSet('ELEVENLABS_VOICE_ID', voiceId); }
+  res.json({ ok: true });
+}));
+app.get('/api/voices', wrap(async (req, res) => {
+  const key = envGet().ELEVENLABS_API_KEY; if (!key) return res.json([]);
+  const r = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': key } });
+  if (!r.ok) return res.status(502).json({ error: `ElevenLabs ${r.status}` });
+  res.json((await r.json()).voices.map((v) => ({ id: v.voice_id, name: v.name, gender: v.labels?.gender || '', accent: v.labels?.accent || '', language: v.labels?.language || '', preview: v.preview_url })));
+}));
+app.get('/api/system', (req, res) => {
+  const tool = (c, a = ['--version']) => { try { return execFileSync(c, a, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().split('\n')[0].slice(0, 60); } catch { return null; } };
+  res.json({ node: process.version, ffmpeg: tool('ffmpeg', ['-version']), ytdlp: tool('yt-dlp'), claude: tool('claude'), chrome: fs.existsSync('/Applications/Google Chrome.app'), root: ROOT });
+});
+
+// ---- media + UI ----
+app.use('/media', (req, res, next) => {
+  const rel = decodeURIComponent(req.path).replace(/^\/+/, '');
+  if (!/^[a-z0-9][a-z0-9-]*\/out\/[\w.-]+\.(mp4|png|jpg)$/.test(rel)) return res.status(404).end();
+  res.sendFile(path.join(VIDEOS, rel), { acceptRanges: true }, (e) => e && !res.headersSent && res.status(404).end());
+});
+app.use('/style-samples', express.static(path.join(ROOT, 'studio', 'style-samples')));
+app.use(express.static(DIST, { index: 'index.html' }));
+app.get(/^\/(?!api|media).*/, (req, res) => res.sendFile(path.join(DIST, 'index.html')));
+
+app.listen(PORT, '127.0.0.1', () => console.log(`Video Studio running → http://localhost:${PORT}`));
