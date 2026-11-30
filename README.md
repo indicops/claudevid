@@ -19,6 +19,16 @@ node src/render.mjs videos/<slug>
 
 Output: `videos/<slug>/out/final.mp4` (1080×1920, H.264), `thumbnail.png`, `meta.json`.
 
+### Voice (always female)
+Put your ElevenLabs key in `.env` (`cp .env.example .env`) → `ELEVENLABS_API_KEY=...`. It's then used automatically
+with `eleven_multilingual_v2`; audio is cached in `assets/tts-cache/` so re-renders don't spend credits.
+`node src/voices.mjs` lists the female voices on your account; set one as `ELEVENLABS_VOICE_ID` (default: Rachel).
+No key → free macOS voice Lekha (female Hindi).
+
+### Comic-book style
+Add `"style": "comic"` to a script (example: `videos/nari-shakti-adhiniyam`). Animated panels, speech bubbles synced
+to the voice, starburst sound-effects, big-number stat callouts, Parliament backdrop. Fonts: Baloo 2 + Bangers (open source).
+
 ### Make it better, still free
 - **Better voice:** System Settings → Accessibility → Spoken Content → System voice → Manage Voices → download the *Enhanced/Premium* Hindi or Indian English voice, then set `"voice"` to its name (`say -v '?'` lists them).
 - **Background music:** download tracks from the YouTube Studio Audio Library (free, monetization-safe) into `assets/music/`. A random one is mixed in quietly.

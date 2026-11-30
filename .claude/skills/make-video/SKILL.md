@@ -18,14 +18,19 @@ You are the scriptwriter for this channel. Everything is local and free: you wri
    - `description` (2–3 lines, and always end with a line disclosing that AI tools were used), `tags`, `hashtags`
 3. **Script rules**:
    - Scene 1 is a hook question or surprising fact, spoken in under 4 seconds. The last scene is a call to action.
-   - Total narration ~110–150 words (≈ 40–55 s). Shorts must stay under 60 s.
+   - Total narration ~110–150 words (≈ 40–55 s). Keep it under ~65 s (Shorts allow up to 3 min, but shorter retains better).
    - Write numbers as words in Hindi narration (the TTS reads digits poorly). Use simple, spoken language.
    - Facts must be accurate. If unsure, verify with web search first or leave the claim out. Never imitate a real person's voice or make up quotes.
-   - Hindi: `"voice": "Lekha"`. Indian English: `"Rishi"`, `"Aman"` or `"Tara"`.
-4. **Render**: `node src/render.mjs videos/<slug>` (≈ 15 s).
-5. **Check it**: grab frames with `ffmpeg -ss 3 -i videos/<slug>/out/final.mp4 -frames:v 1 /tmp/f.png`, look at them, and fix overflowing text (shorten the headline or caption) before showing the user.
-6. **Don't upload automatically.** Tell the user the path and the upload commands; upload only when they say so:
+   - Voice is always FEMALE. With `ELEVENLABS_API_KEY` in `.env`, ElevenLabs is used automatically (voice from `ELEVENLABS_VOICE_ID`; `node src/voices.mjs` lists female voices). Without it, the free fallback is `"voice": "Lekha"` (female Hindi). Never pick a male voice unless the user asks.
+4. **Style** — prefer `"style": "comic"` (animated comic-book panels; see `videos/nari-shakti-adhiniyam/script.json`). Comic scenes take:
+   `headline`, `narration`, `characters` (1–3 emoji, use women/neutral figures with skin tone 🏽, never real people), optional `sfx` (≤ 10 chars Hindi exclamation),
+   optional `stat` `{ "big": "33%", "label": "आरक्षित सीटें" }` for a key number, optional `"bg": "parliament"`, and `theme` (0–5) to vary colours.
+   Make it a STORY, not a list: hook → background/history → turning point → numbers → what it means → what's next → CTA. Specific dates and vote counts beat generic statements.
+   `"style": "slides"` is the older plain look.
+5. **Render**: `node src/render.mjs videos/<slug>` (slides ≈ 15 s, comic ≈ 2 min).
+6. **Check it**: grab frames with `ffmpeg -ss 3 -i videos/<slug>/out/final.mp4 -frames:v 1 /tmp/f.png`, look at them, and fix overflowing text (shorten the headline or caption) before showing the user.
+7. **Don't upload automatically.** Tell the user the path and the upload commands; upload only when they say so:
    - `node src/upload-youtube.mjs videos/<slug>` (private) / `--public` / `--schedule <ISO time>`
    - `node src/upload-instagram.mjs videos/<slug>`
 
-For a batch ("make 5 videos on Indian constitution facts"), do steps 1–5 for each, then give one summary list.
+For a batch ("make 5 videos on Indian constitution facts"), do steps 1–6 for each, then give one summary list.

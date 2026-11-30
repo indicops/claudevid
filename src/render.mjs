@@ -1,11 +1,14 @@
-// Renders videos/<slug>/script.json -> videos/<slug>/out/final.mp4 (+ thumbnail.png)
-// 100% free/local: macOS `say` for voice, headless Chrome for slides, ffmpeg for assembly.
+// Renders videos/<slug>/script.json -> videos/<slug>/out/final.mp4 (+ thumbnail.png, meta.json)
+// Voice: ElevenLabs female voice (if ELEVENLABS_API_KEY is set) else free macOS `say` (Lekha, female).
+// Styles: "slides" (default) or "comic" (animated comic-book panels).
 // Usage: node src/render.mjs videos/<slug>
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import puppeteer from 'puppeteer-core';
 import 'dotenv/config';
+import { synth, provider } from './tts.mjs';
+import { renderComic } from './comic.mjs';
 
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const W = 1080, H = 1920, FPS = 30;
@@ -25,19 +28,21 @@ const ff = (args) => run('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', 
 const duration = (f) => parseFloat(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
 const esc = (s = '') => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// Split narration into on-screen caption chunks: break at sentence/clause marks,
-// then split long clauses evenly so each chunk is <= ~7 words.
+// Split narration into caption chunks: break at sentence/clause marks, merge tiny clauses,
+// split long ones evenly (<= max words). Returns [{ text, offset }] with char offsets into `text`.
 function chunks(text, max = 7) {
   const raw = text.trim().split(/(?<=[।?!.,])\s+/).filter(Boolean);
-  const clauses = []; // merge tiny clauses (< 3 words) into the next one
+  const clauses = [];
   for (const c of raw) {
     const prev = clauses.at(-1);
     if (prev && prev.split(/\s+/).length < 3) clauses[clauses.length - 1] = prev + ' ' + c; else clauses.push(c);
   }
-  return clauses.flatMap((c) => {
-    const w = c.split(/\s+/); const parts = Math.ceil(w.length / max); const size = Math.ceil(w.length / parts);
-    return Array.from({ length: parts }, (_, i) => w.slice(i * size, (i + 1) * size).join(' '));
+  const parts = clauses.flatMap((c) => {
+    const w = c.split(/\s+/); const n = Math.ceil(w.length / max); const size = Math.ceil(w.length / n);
+    return Array.from({ length: n }, (_, i) => w.slice(i * size, (i + 1) * size).join(' '));
   });
+  let cursor = 0;
+  return parts.map((p) => { const off = Math.max(0, text.indexOf(p.split(' ')[0], cursor)); cursor = off + 1; return { text: p, offset: off }; });
 }
 
 async function pexels(query, file) {
@@ -78,7 +83,6 @@ function slideHtml({ theme, headline, emoji, caption, bg, handle, idx, total }) 
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--allow-file-access-from-files'] });
 const page = await browser.newPage();
-await page.setViewport({ width: W, height: H });
 async function shot(html, file, w = W, h = H) {
   await page.setViewport({ width: w, height: h });
   const f = path.join(tmp, 'slide.html'); fs.writeFileSync(f, html);
@@ -87,46 +91,62 @@ async function shot(html, file, w = W, h = H) {
   await page.screenshot({ path: file });
 }
 
-const voice = spec.voice || 'Lekha';
-const rate = String(spec.rate || 180);
-const segments = [];
 const scenes = spec.scenes;
+const style = spec.style || 'slides';
+console.log(`voice: ${provider(spec)}   style: ${style}`);
 
+// 1. Voice-over for every scene (+ caption timings)
+const voiced = [];
+let clock = 0;
 for (const [i, sc] of scenes.entries()) {
   const tag = String(i).padStart(2, '0');
-  console.log(`scene ${i + 1}/${scenes.length}: ${sc.headline.replace(/<[^>]+>/g, '')}`);
+  process.stdout.write(`\r  voice ${i + 1}/${scenes.length}`);
+  const v = await synth(sc.narration, { ...spec, ...(sc.voiceOverride || {}) }, path.join(tmp, `${tag}.wav`));
+  const caps = chunks(sc.narration).map((c) => ({ text: c.text, at: v.times(c.offset) }));
+  caps[0].at = 0;
+  voiced.push({ ...v, caps, start: clock, tag });
+  clock += v.dur;
+}
+console.log('');
 
-  // 1. Voice-over (macOS built-in TTS, offline & free)
-  const txt = path.join(tmp, `${tag}.txt`); fs.writeFileSync(txt, sc.narration);
-  const aiff = path.join(tmp, `${tag}.aiff`), wav = path.join(tmp, `${tag}.wav`);
-  run('say', ['-v', sc.voice || voice, '-r', rate, '-f', txt, '-o', aiff]);
-  ff(['-i', aiff, '-af', 'apad=pad_dur=0.35', '-ar', '44100', '-ac', '2', wav]);
-  const dur = duration(wav);
-
-  // 2. Slides: one per caption chunk, timed by text length
-  const bg = await pexels(sc.bgQuery, path.join(tmp, `${tag}-bg.jpg`));
-  const caps = chunks(sc.narration);
-  const totalChars = caps.reduce((s, c) => s + c.length, 0);
-  const list = [];
-  for (const [j, cap] of caps.entries()) {
-    const png = path.join(tmp, `${tag}-${j}.png`);
-    await shot(slideHtml({ theme: THEMES[(sc.theme ?? i) % THEMES.length], headline: sc.headline, emoji: sc.emoji,
-      caption: cap, bg, handle: spec.handle, idx: i, total: scenes.length }), png);
-    list.push(`file '${png}'`, `duration ${(dur * cap.length / totalChars).toFixed(3)}`);
+const joined = path.join(tmp, 'joined.mp4');
+if (style === 'comic') {
+  // 2a. One continuous animated video for all panels + concatenated narration
+  const timeline = voiced.map((v) => ({ start: v.start, dur: v.dur, chunks: v.caps.map((c) => ({ text: c.text, start: v.start + c.at })) }));
+  const vid = path.join(tmp, 'comic.mp4');
+  await renderComic({ browser, spec, scenes, timeline, total: clock, fps: FPS, outVideo: vid, tmp });
+  const audio = path.join(tmp, 'audio.wav');
+  ff([...voiced.flatMap((v) => ['-i', v.wav]), '-filter_complex', `${voiced.map((_, i) => `[${i}:a]`).join('')}concat=n=${voiced.length}:v=0:a=1[a]`, '-map', '[a]', audio]);
+  ff(['-i', vid, '-i', audio, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', joined]);
+} else {
+  // 2b. Slides: one still per caption chunk, slow zoom per scene
+  const segments = [];
+  for (const [i, sc] of scenes.entries()) {
+    const v = voiced[i];
+    console.log(`scene ${i + 1}/${scenes.length}: ${sc.headline.replace(/<[^>]+>/g, '')}`);
+    const bg = await pexels(sc.bgQuery, path.join(tmp, `${v.tag}-bg.jpg`));
+    const list = [];
+    for (const [j, cap] of v.caps.entries()) {
+      const png = path.join(tmp, `${v.tag}-${j}.png`);
+      await shot(slideHtml({ theme: THEMES[(sc.theme ?? i) % THEMES.length], headline: sc.headline, emoji: sc.emoji,
+        caption: cap.text, bg, handle: spec.handle, idx: i, total: scenes.length }), png);
+      const end = j + 1 < v.caps.length ? v.caps[j + 1].at : v.dur;
+      list.push(`file '${png}'`, `duration ${Math.max(0.2, end - cap.at).toFixed(3)}`);
+    }
+    list.push(list.at(-2));
+    const listFile = path.join(tmp, `${v.tag}.list`); fs.writeFileSync(listFile, list.join('\n'));
+    const seg = path.join(tmp, `${v.tag}.mp4`);
+    ff(['-f', 'concat', '-safe', '0', '-i', listFile, '-i', v.wav,
+      '-vf', `fps=${FPS},scale=${W * 2}:${H * 2},zoompan=z='min(zoom+0.0006,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${W}x${H}:fps=${FPS},fade=t=in:d=0.25,fade=t=out:st=${(v.dur - 0.25).toFixed(2)}:d=0.25,format=yuv420p`,
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', '-t', v.dur.toFixed(3), seg]);
+    segments.push(seg);
   }
-  list.push(list.at(-2)); // concat demuxer needs last file repeated
-  const listFile = path.join(tmp, `${tag}.txt.list`); fs.writeFileSync(listFile, list.join('\n'));
-
-  // 3. Scene clip: slow zoom + fades
-  const seg = path.join(tmp, `${tag}.mp4`);
-  ff(['-f', 'concat', '-safe', '0', '-i', listFile, '-i', wav,
-    '-vf', `fps=${FPS},scale=${W * 2}:${H * 2},zoompan=z='min(zoom+0.0006,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${W}x${H}:fps=${FPS},fade=t=in:d=0.25,fade=t=out:st=${(dur - 0.25).toFixed(2)}:d=0.25,format=yuv420p`,
-    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', '-t', dur.toFixed(3), seg]);
-  segments.push(seg);
+  fs.writeFileSync(path.join(tmp, 'segments.list'), segments.map((s) => `file '${s}'`).join('\n'));
+  ff(['-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'segments.list'), '-c', 'copy', joined]);
 }
 
-// Thumbnail (16:9 for YouTube, also usable as IG cover)
-await shot(slideHtml({ theme: THEMES[0], headline: spec.thumbnailText || spec.title, emoji: scenes[0].emoji,
+// 3. Thumbnail (16:9 for YouTube, also usable as IG cover)
+await shot(slideHtml({ theme: THEMES[0], headline: spec.thumbnailText || spec.title, emoji: scenes[0].emoji || scenes[0].characters?.[0],
   caption: '', handle: '', idx: -1, total: 0 })
   .replace('font-size:300px;margin:auto 0', 'font-size:170px;margin:30px 0 0')
   .replace(/padding:180px 80px 220px/, 'padding:90px 60px;justify-content:center')
@@ -134,11 +154,7 @@ await shot(slideHtml({ theme: THEMES[0], headline: spec.thumbnailText || spec.ti
   path.join(out, 'thumbnail.png'), 1280, 720);
 await browser.close();
 
-// 4. Join scenes, optionally mix background music (drop free tracks into assets/music/)
-const joined = path.join(tmp, 'joined.mp4');
-fs.writeFileSync(path.join(tmp, 'segments.list'), segments.map((s) => `file '${s}'`).join('\n'));
-ff(['-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'segments.list'), '-c', 'copy', joined]);
-
+// 4. Optional background music (drop free tracks into assets/music/)
 const final = path.join(out, 'final.mp4');
 const musicDir = path.resolve('assets/music');
 const tracks = fs.existsSync(musicDir) ? fs.readdirSync(musicDir).filter((f) => /\.(mp3|m4a|wav)$/i.test(f)) : [];
@@ -151,7 +167,6 @@ if (track) {
   ff(['-i', joined, '-c', 'copy', '-movflags', '+faststart', final]);
 }
 
-// Metadata for uploaders
 fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify({
   title: spec.title, description: spec.description, tags: spec.tags || [], hashtags: spec.hashtags || [],
 }, null, 2));

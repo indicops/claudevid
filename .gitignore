@@ -3,3 +3,4 @@ node_modules/
 .tokens/
 client_secret*.json
 videos/*/out/
+assets/tts-cache/
