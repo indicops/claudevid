@@ -70,7 +70,7 @@ function summary(slug) {
     duration: hasFinal ? duration(final) : null,
     finalUrl: hasFinal ? `/media/${slug}/out/final.mp4?v=${Math.round(finalM)}` : null,
     thumbUrl: fs.existsSync(thumb) ? `/media/${slug}/out/thumbnail.png?v=${Math.round(fs.statSync(thumb).mtimeMs)}` : null,
-    youtube: yt, running: [...jobs.values()].find((j) => j.slug === slug && (j.status === 'running' || j.status === 'queued'))?.id || null,
+    youtube: yt, instagram: readJSON(path.join(d, 'out', 'instagram.json')), running: [...jobs.values()].find((j) => j.slug === slug && (j.status === 'running' || j.status === 'queued'))?.id || null,
   };
 }
 const listSlugs = () => fs.readdirSync(VIDEOS).filter((s) => SLUG.test(s) && fs.existsSync(path.join(VIDEOS, s, 'script.json')));
@@ -198,6 +198,26 @@ app.post('/api/videos/:slug/upload', wrap((req, res) => {
     return readJSON(path.join(d, 'out', 'youtube.json'));
   }, false);
   res.json(jobPublic(j));
+}));
+app.post('/api/videos/:slug/instagram', wrap((req, res) => {
+  const slug = req.params.slug; const d = vdir(slug);
+  if (!fs.existsSync(path.join(d, 'out', 'final.mp4'))) return res.status(400).json({ error: 'Render the video first' });
+  if (!envGet().IG_ACCESS_TOKEN) return res.status(400).json({ error: 'Instagram is not connected — see Settings → Instagram' });
+  const j = createJob('upload', slug, 'Instagram Reel upload', async (j) => {
+    j.stage = 'Uploading to Instagram';
+    await runProc(j, process.execPath, ['src/upload-instagram.mjs', `videos/${slug}`], {}, (line) => {
+      if (/^Uploading/.test(line)) j.stage = 'Sending video to Instagram';
+      if (/^processing:/.test(line)) j.stage = `Instagram is processing (${line.split(': ')[1]})`;
+    });
+    return readJSON(path.join(d, 'out', 'instagram.json'));
+  }, false);
+  res.json(jobPublic(j));
+}));
+app.get('/api/instagram/status', wrap(async (req, res) => {
+  if (!envGet().IG_ACCESS_TOKEN) return res.json({ connected: false, reason: 'No IG_ACCESS_TOKEN in .env' });
+  const j = { log: [], proc: null };
+  try { const out = await runProc(j, process.execPath, ['src/upload-instagram.mjs', '--check']); res.json({ connected: true, ...JSON.parse(out.trim().split('\n').pop()) }); }
+  catch (e) { res.json({ connected: false, reason: (e.output || e.message).trim().split('\n').pop().slice(0, 300) }); }
 }));
 app.post('/api/jobs/:id/cancel', wrap((req, res) => {
   const j = jobs.get(req.params.id); if (!j) return res.status(404).json({ error: 'No such job' });

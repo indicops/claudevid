@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Save, Eye, Clapperboard, CirclePlay as Youtube, Copy, Archive, Plus, ChevronUp, ChevronDown, Trash2, CopyPlus, Loader2, Film, LayoutPanelTop, FileJson, FileText, Download, ExternalLink, AlertTriangle, MoreHorizontal, Ban } from 'lucide-react';
+import { Camera as Instagram, ArrowLeft, Save, Eye, Clapperboard, CirclePlay as Youtube, Copy, Archive, Plus, ChevronUp, ChevronDown, Trash2, CopyPlus, Loader2, Film, LayoutPanelTop, FileJson, FileText, Download, ExternalLink, AlertTriangle, MoreHorizontal, Ban } from 'lucide-react';
 import { api, strip, wordsOf, fmtDur, STYLE_INFO, type VideoDetail, type Script, type Scene } from '../api';
 import { Badge, Button, Empty, Modal, Progress, Tabs, cx, useToast } from '../components/ui';
 import SceneEditor from '../components/SceneEditor';
@@ -99,6 +99,11 @@ export default function Workspace({ slug }: { slug: string }) {
     try { await api(`/api/videos/${slug}/upload`, { method: 'POST', body: { visibility } }); toast({ tone: 'info', title: 'Uploading to YouTube…' }); }
     catch (e: any) { toast({ tone: 'error', title: 'Upload failed', text: e.message }); }
   }
+  async function uploadIg() {
+    setUploadOpen(false);
+    try { await api(`/api/videos/${slug}/instagram`, { method: 'POST' }); toast({ tone: 'info', title: 'Posting Reel to Instagram…', text: 'It publishes publicly as soon as Instagram finishes processing.' }); }
+    catch (e: any) { toast({ tone: 'error', title: 'Instagram upload failed', text: e.message }); }
+  }
   async function duplicate() { setMenu(false); const d = await api(`/api/videos/${slug}/duplicate`, { method: 'POST' }); go(`/v/${d.slug}`); }
   async function archive() { await api(`/api/videos/${slug}/archive`, { method: 'POST' }); toast({ tone: 'success', title: 'Moved to archive', text: 'videos/_archive — nothing was deleted' }); go('/'); }
 
@@ -126,7 +131,7 @@ export default function Workspace({ slug }: { slug: string }) {
         <Button icon={Save} loading={saving} onClick={() => save()} disabled={!dirty}><span className="hidden xl:inline">Save</span> <span className="kbd ml-1 hidden xl:inline">⌘S</span></Button>
         <Button icon={Eye} onClick={() => run('preview')} disabled={!!job}><span className="hidden lg:inline">Storyboard</span></Button>
         <Button icon={Clapperboard} variant="primary" onClick={() => run('render')} disabled={!!job}>{v.rendered ? 'Re-render' : 'Render'}</Button>
-        <Button icon={Youtube} onClick={() => setUploadOpen(true)} disabled={!v.rendered || !!job || v.stale}><span className="hidden lg:inline">Upload</span></Button>
+        <Button icon={Youtube} onClick={() => setUploadOpen(true)} disabled={!v.rendered || !!job || v.stale}><span className="hidden lg:inline">Publish</span></Button>
         <div className="relative">
           <Button variant="ghost" icon={MoreHorizontal} onClick={() => setMenu(!menu)} />
           {menu && <div className="card absolute right-0 top-full z-30 mt-1 w-48 p-1 shadow-xl" onMouseLeave={() => setMenu(false)}>
@@ -209,7 +214,8 @@ export default function Workspace({ slug }: { slug: string }) {
                 </div>
                 <div className="flex gap-2">
                   <a href={v.finalUrl} download={`${slug}.mp4`} className="flex-1"><Button className="w-full" icon={Download}>Download MP4</Button></a>
-                  {v.youtube && <a href={v.youtube.url} target="_blank" rel="noreferrer" className="flex-1"><Button className="w-full" icon={ExternalLink}>Open on YouTube</Button></a>}
+                  {v.youtube && <a href={v.youtube.url} target="_blank" rel="noreferrer" className="flex-1"><Button className="w-full" icon={ExternalLink}>YouTube</Button></a>}
+                  {v.instagram && <a href={v.instagram.permalink} target="_blank" rel="noreferrer" className="flex-1"><Button className="w-full" icon={ExternalLink}>Instagram</Button></a>}
                 </div>
                 {v.thumbUrl && <div><p className="label">Thumbnail</p><img src={v.thumbUrl} className="w-full rounded-lg border border-slate-200 dark:border-slate-800" /></div>}
               </div>) : <Empty icon={Film} title="Not rendered yet" text="Rendering takes about 2 minutes. You can keep editing meanwhile." action={<Button variant="primary" icon={Clapperboard} onClick={() => run('render')} disabled={!!job}>Render video</Button>} />)}
@@ -217,14 +223,25 @@ export default function Workspace({ slug }: { slug: string }) {
         </aside>
       </div>
 
-      <Modal open={uploadOpen} onClose={() => setUploadOpen(false)} title="Upload to YouTube"
-        footer={<><Button onClick={() => setUploadOpen(false)}>Cancel</Button><Button onClick={() => upload('public')}>Upload as public</Button><Button variant="primary" icon={Youtube} onClick={() => upload('private')}>Upload as private</Button></>}>
-        <p className="text-sm text-slate-600 dark:text-slate-300">Uploads <b>{s.title}</b> with its description, tags and thumbnail.</p>
+      <Modal open={uploadOpen} onClose={() => setUploadOpen(false)} title="Publish"
+        footer={<><Button onClick={() => setUploadOpen(false)}>Close</Button></>}>
+        <div className="rounded-lg border border-slate-200 p-4 dark:border-slate-800">
+        <p className="flex items-center gap-2 font-semibold"><Youtube className="size-4 text-red-600" />YouTube Shorts</p>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Uploads <b>{s.title}</b> with its description, tags and thumbnail.</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-500">
           <li><b>Private</b> is recommended — review it in YouTube Studio, then publish or schedule.</li>
           <li>Unverified Google apps may force uploads to private regardless.</li>
           {v.youtube && <li className="text-amber-600">This video was already uploaded ({v.youtube.url}). Uploading again creates a second copy.</li>}
         </ul>
+        <div className="mt-3 flex justify-end gap-2"><Button size="sm" onClick={() => upload('public')}>Upload as public</Button><Button size="sm" variant="primary" icon={Youtube} onClick={() => upload('private')}>Upload as private</Button></div>
+        </div>
+        <div className="mt-4 rounded-lg border border-slate-200 p-4 dark:border-slate-800">
+          <p className="flex items-center gap-2 font-semibold"><Instagram className="size-4 text-pink-600" />Instagram Reel</p>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Posts the video as a Reel with the title, description and hashtags as the caption.</p>
+          <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">Instagram has no private mode: the Reel goes <b>public immediately</b> on your profile.</p>
+          {v.instagram && <p className="mt-1 text-sm text-amber-600">Already posted: {v.instagram.permalink}. Posting again creates a second Reel.</p>}
+          <div className="mt-3 flex justify-end"><Button size="sm" variant="primary" icon={Instagram} onClick={uploadIg}>Post Reel now</Button></div>
+        </div>
       </Modal>
       <Modal open={archiveOpen} onClose={() => setArchiveOpen(false)} title="Archive this video?"
         footer={<><Button onClick={() => setArchiveOpen(false)}>Cancel</Button><Button variant="danger" icon={Archive} onClick={archive}>Archive</Button></>}>

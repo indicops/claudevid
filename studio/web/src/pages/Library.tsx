@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Sparkles, Search, LayoutGrid, List, Film, CheckCircle2, CirclePlay as Youtube, Clock3, Loader2, Play, RefreshCw } from 'lucide-react';
+import { Camera as Instagram, Plus, Sparkles, Search, LayoutGrid, List, Film, CheckCircle2, CirclePlay as Youtube, Clock3, Loader2, Play, RefreshCw } from 'lucide-react';
 import { api, ago, fmtDur, STYLE_INFO, type VideoSummary } from '../api';
 import { Badge, Button, Empty, Modal, Progress, cx, useToast } from '../components/ui';
 import { useJobs } from '../jobs';
@@ -11,6 +11,8 @@ const STYLE_GRADIENT: Record<string, string> = {
 };
 
 export function StatusBadge({ v }: { v: VideoSummary }) {
+  if (v.youtube && v.instagram) return <Badge tone="red"><Youtube className="size-3" />YouTube + Instagram</Badge>;
+  if (v.instagram) return <Badge tone="red"><Instagram className="size-3" />On Instagram</Badge>;
   if (v.youtube) return <Badge tone="red"><Youtube className="size-3" />On YouTube</Badge>;
   if (v.stale) return <Badge tone="amber">Needs re-render</Badge>;
   if (v.rendered) return <Badge tone="green"><CheckCircle2 className="size-3" />Rendered</Badge>;

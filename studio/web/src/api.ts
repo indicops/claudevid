@@ -11,7 +11,7 @@ export type Script = {
 export type VideoSummary = {
   slug: string; title: string; style: string; scenes: number; words: number; estSeconds: number; updatedAt: number;
   rendered: boolean; stale: boolean; duration: number | null; finalUrl: string | null; thumbUrl: string | null;
-  youtube: { id: string; url: string; at: string } | null; running: string | null;
+  youtube: { id: string; url: string; at: string } | null; instagram: { id: string; permalink: string; username: string } | null; running: string | null;
 };
 export type VideoDetail = VideoSummary & { script: Script; previews: { t: number; url: string }[]; meta: any };
 export type Job = {

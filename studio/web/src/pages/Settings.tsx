@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Save, Mic, CirclePlay as Youtube, Tv, Cpu, Play, CheckCircle2, XCircle } from 'lucide-react';
+import { Camera as Instagram, RefreshCw, Save, Mic, CirclePlay as Youtube, Tv, Cpu, Play, CheckCircle2, XCircle } from 'lucide-react';
 import { api, STYLE_INFO } from '../api';
 import { Badge, Button, useToast } from '../components/ui';
 
 export default function Settings() {
-  const [s, setS] = useState<any>(null); const [voices, setVoices] = useState<any[] | null>(null); const [sys, setSys] = useState<any>(null);
+  const [s, setS] = useState<any>(null); const [voices, setVoices] = useState<any[] | null>(null); const [sys, setSys] = useState<any>(null); const [ig, setIg] = useState<any>(null);
+  const checkIg = () => { setIg(null); api('/api/instagram/status').then(setIg).catch((e) => setIg({ connected: false, reason: e.message })); };
   const [busy, setBusy] = useState(false); const [showAll, setShowAll] = useState(false); const audio = useRef<HTMLAudioElement | null>(null);
   const toast = useToast();
-  useEffect(() => { api('/api/settings').then(setS); api('/api/voices').then(setVoices).catch(() => setVoices([])); api('/api/system').then(setSys); }, []);
+  useEffect(() => { api('/api/settings').then(setS); api('/api/voices').then(setVoices).catch(() => setVoices([])); api('/api/system').then(setSys); checkIg(); }, []);
   async function save() {
     setBusy(true);
     try { await api('/api/settings', { method: 'PUT', body: { handle: s.handle, series: s.series, defaultStyle: s.defaultStyle, language: s.language, voiceId: s.voiceId } }); toast({ tone: 'success', title: 'Settings saved' }); }
@@ -60,6 +61,25 @@ export default function Settings() {
             <p className="flex items-center gap-2"><Ok ok={s.youtube.loggedIn} />Signed in {s.youtube.loggedIn ? '' : '— the first upload opens a Google sign-in window'}</p>
             <p className="text-xs text-slate-500">Logins expire every 7 days while the Google app is in Testing mode; the next upload will ask again.</p>
           </div>
+        </section>
+
+        <section className="card mt-6 p-6">
+          <div className="mb-4 flex items-center justify-between"><div className="flex items-center gap-2"><Instagram className="size-4 text-slate-500" /><h2 className="font-semibold">Instagram</h2></div>
+            <Button size="sm" variant="ghost" icon={RefreshCw} onClick={checkIg}>Re-check</Button></div>
+          {!ig ? <p className="text-sm text-slate-500">Checking connection…</p> : ig.connected ? (
+            <div className="space-y-2 text-sm">
+              <p className="flex items-center gap-2"><Ok ok />Connected as <b>@{ig.username}</b>{ig.type && <Badge>{ig.type}</Badge>}</p>
+              <p className="text-xs text-slate-500">{ig.media} posts on the account · Reels upload directly (no public hosting needed). Long-lived tokens last 60 days.</p>
+            </div>) : (
+            <div className="space-y-3 text-sm">
+              <p className="flex items-center gap-2"><Ok ok={false} />Not connected <span className="text-xs text-slate-500">— {ig.reason}</span></p>
+              <ol className="list-decimal space-y-1.5 pl-5 text-slate-600 dark:text-slate-300">
+                <li>Instagram app → Settings → Account type → switch to <b>Professional</b> (Creator).</li>
+                <li>developers.facebook.com → Create app → use case <b>“Manage messaging &amp; content on Instagram”</b>.</li>
+                <li>In the app: Instagram → <b>API setup with Instagram login</b> → Generate access tokens → add your account → copy the token.</li>
+                <li>Paste it into <code>~/dev/video-studio/.env</code> as <code>IG_ACCESS_TOKEN=…</code>, save, then click Re-check.</li>
+              </ol>
+            </div>)}
         </section>
 
         {sys && <section className="card mt-6 p-6">
