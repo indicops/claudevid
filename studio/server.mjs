@@ -70,6 +70,7 @@ function summary(slug) {
     duration: hasFinal ? duration(final) : null,
     finalUrl: hasFinal ? `/media/${slug}/out/final.mp4?v=${Math.round(finalM)}` : null,
     thumbUrl: fs.existsSync(thumb) ? `/media/${slug}/out/thumbnail.png?v=${Math.round(fs.statSync(thumb).mtimeMs)}` : null,
+    designed: (spec.style !== 'cinematic') || fs.existsSync(path.join(d, 'hf', 'index.html')),
     youtube: yt, instagram: readJSON(path.join(d, 'out', 'instagram.json')), running: [...jobs.values()].find((j) => j.slug === slug && (j.status === 'running' || j.status === 'queued'))?.id || null,
   };
 }
@@ -100,7 +101,7 @@ async function pump() {
   heavyBusy = true; const next = heavyQueue.shift();
   try { await next(); } finally { heavyBusy = false; pump(); }
 }
-function runProc(j, cmd, args, env = {}, onLine = () => {}) {
+function runProc(j, cmd, args, env = {}, onLine = () => {}, { logRaw = true } = {}) {
   return new Promise((resolve, reject) => {
     const merged = { ...process.env, ...env }; for (const [k, v] of Object.entries(merged)) if (v === null) delete merged[k];
     const p = spawn(cmd, args, { cwd: ROOT, env: merged, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -109,7 +110,7 @@ function runProc(j, cmd, args, env = {}, onLine = () => {}) {
       buf += d.toString(); all += d.toString();
       const parts = buf.split(/[\r\n]/); buf = parts.pop();
       for (const line of parts.map((x) => x.trim()).filter(Boolean)) {
-        if (!/frames \d+\/\d+$/.test(line)) j.log.push(line);
+        if (logRaw && !/frames \d+\/\d+$/.test(line)) j.log.push(line);
         onLine(line); emit(j);
       }
     };
@@ -254,7 +255,8 @@ app.post('/api/generate', wrap((req, res) => {
     `Here is an example script.json in the same format:\n${example}\n\n` +
     `Write a NEW script.json about: "${topic.trim()}".\nLanguage of narration and on-screen text: ${language || st.language}. ` +
     `Use "style": "${sty}", "series": "${st.series}", "handle": "${st.handle}", exactly ${Math.min(Math.max(+scenes || 7, 3), 10)} scenes. ` +
-    (sty === 'gold' || sty === 'techui' ? 'Give every scene an "icons" array of 1-2 Lucide icon names (e.g. landmark, scale, gavel, vote, users, clock, file-text, coins, shield, star). ' : 'Give every scene a "characters" array of 1-3 emoji. ') +
+    (sty === 'cinematic' ? 'Give every scene a "visual": one sentence describing the shot (what is shown, what moves, what lands on which word); no emoji, characters or icons. ' : '') +
+    (sty === 'cinematic' ? '' : sty === 'gold' || sty === 'techui' ? 'Give every scene an "icons" array of 1-2 Lucide icon names (e.g. landmark, scale, gavel, vote, users, clock, file-text, coins, shield, star). ' : 'Give every scene a "characters" array of 1-3 emoji. ') +
     (notes ? `Extra instructions from the producer: ${notes}\n` : '') +
     `Verify any facts you are not sure about with web search; leave out anything you cannot verify. ` +
     `Also include a top-level "slug": a short English kebab-case id for the folder (e.g. "anti-defection-law"). ` +
@@ -281,6 +283,48 @@ app.post('/api/generate', wrap((req, res) => {
     const s2 = uniqueSlug(wanted && wanted !== 'video' ? wanted : `video-${Date.now().toString(36)}`);
     writeJSON(path.join(VIDEOS, s2, 'script.json'), script); j.slug = s2;
     return { slug: s2 };
+  }, false);
+  res.json(jobPublic(j));
+}));
+
+// ---- API: design a cinematic video with Claude (make-cinematic skill, HyperFrames) ----
+app.post('/api/videos/:slug/design', wrap((req, res) => {
+  const slug = req.params.slug; const d = vdir(slug); const spec = readJSON(path.join(d, 'script.json'));
+  if (!spec) return res.status(404).json({ error: 'Not found' });
+  if (spec.style !== 'cinematic') return res.status(400).json({ error: 'Only cinematic videos are designed this way' });
+  const redo = !!req.body?.redo;
+  const prompt = `Use the make-cinematic skill to ${redo && fs.existsSync(path.join(d, 'hf', 'index.html')) ? 'improve' : 'design'} the cinematic video in videos/${slug} ` +
+    `(script: videos/${slug}/script.json — keep its narration and facts unchanged). Follow the skill end to end without stopping to ask: ` +
+    `node src/hf-prep.mjs, init the HyperFrames project with --skip-skills, SPEC.md, one composition per scene, node src/hf-captions.mjs, ` +
+    `check for reels and shorts (fix every error), a 1-second test render of the hardest moment, snapshot --review and REVIEW.md with every P0 fixed, ` +
+    `then the delivery render with: node src/render.mjs videos/${slug}. ` +
+    `Rules: HYPERFRAMES_NO_TELEMETRY=1 on every HyperFrames command, no usage notes or feedback, never install or update skills, ` +
+    `no uploads, no HeyGen sign-in. ${req.body?.notes ? 'Producer notes: ' + String(req.body.notes).slice(0, 500) : ''} ` +
+    `Finish with one line: DESIGNED <seconds> or FAILED <reason>.`;
+  const tools = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill', 'WebSearch', 'WebFetch',
+    'Bash(node:*)', 'Bash(ffmpeg:*)', 'Bash(ffprobe:*)', 'Bash(ls:*)', 'Bash(cp:*)', 'Bash(mkdir:*)', 'Bash(python3:*)', 'Bash(cat:*)', 'Bash(rm:*)',
+    'Bash(HYPERFRAMES_NO_TELEMETRY=1 node:*)'].join(',');
+  const j = createJob('design', slug, `Design with Claude (cinematic)`, async (j) => {
+    j.stage = 'Claude is reading the HyperFrames skills';
+    const clean = Object.fromEntries(Object.keys(process.env).filter((k) => /^(CLAUDE|ANTHROPIC_)/.test(k)).map((k) => [k, null]));
+    let result = '';
+    await runProc(j, 'claude', ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--allowedTools', tools, '--permission-mode', 'acceptEdits'],
+      { ...clean, HYPERFRAMES_NO_TELEMETRY: '1' }, (line) => {
+        let ev; try { ev = JSON.parse(line); } catch { return; }
+        if (ev.type === 'assistant') for (const c of ev.message?.content || []) {
+          if (c.type === 'tool_use') {
+            const what = c.name === 'Bash' ? (c.input?.command || '').replace(/\s+/g, ' ').slice(0, 90) : c.name === 'Skill' ? `skill ${c.input?.skill || ''}` : `${c.name} ${(c.input?.file_path || c.input?.pattern || '').toString().split('/').slice(-2).join('/')}`;
+            j.stage = what; j.log.push('→ ' + what);
+            if (/hf-prep/.test(what)) j.progress = 0.1; else if (/SPEC\.md/.test(what)) j.progress = 0.2;
+            else if (/compositions\//.test(what)) j.progress = Math.max(j.progress, 0.35); else if (/ check/.test(what)) j.progress = Math.max(j.progress, 0.6);
+            else if (/snapshot/.test(what)) j.progress = Math.max(j.progress, 0.75); else if (/render\.mjs/.test(what)) j.progress = Math.max(j.progress, 0.9);
+          } else if (c.type === 'text' && c.text?.trim()) j.log.push(c.text.trim().slice(0, 400));
+        }
+        if (ev.type === 'result') { result = ev.result || ''; if (ev.is_error) j.log.push('error: ' + result.slice(0, 300)); }
+      }, { logRaw: false });
+    if (/authenticat|oauth|not logged/i.test(result)) throw new Error('The Claude command-line tool is signed out. In Terminal run `claude`, then /login.');
+    if (!fs.existsSync(path.join(d, 'hf', 'index.html'))) throw new Error(result.match(/FAILED.*$/m)?.[0] || 'Claude finished without building the film — see the log');
+    return { ...summary(slug), note: result.match(/(DESIGNED|FAILED).*$/m)?.[0] || '' };
   }, false);
   res.json(jobPublic(j));
 }));

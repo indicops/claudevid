@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Camera as Instagram, TestTube2, ArrowLeft, Save, Eye, Clapperboard, CirclePlay as Youtube, Copy, Archive, Plus, ChevronUp, ChevronDown, Trash2, CopyPlus, Loader2, Film, LayoutPanelTop, FileJson, FileText, Download, ExternalLink, AlertTriangle, MoreHorizontal, Ban } from 'lucide-react';
+import { Camera as Instagram, TestTube2, Wand2, ArrowLeft, Save, Eye, Clapperboard, CirclePlay as Youtube, Copy, Archive, Plus, ChevronUp, ChevronDown, Trash2, CopyPlus, Loader2, Film, LayoutPanelTop, FileJson, FileText, Download, ExternalLink, AlertTriangle, MoreHorizontal, Ban } from 'lucide-react';
 import { api, strip, wordsOf, fmtDur, STYLE_INFO, type VideoDetail, type Script, type Scene } from '../api';
 import { Badge, Button, Empty, Modal, Progress, Tabs, cx, useToast } from '../components/ui';
 import SceneEditor from '../components/SceneEditor';
@@ -109,6 +109,12 @@ export default function Workspace({ slug }: { slug: string }) {
     try { await api(`/api/videos/${slug}/instagram`, { method: 'POST' }); toast({ tone: 'info', title: 'Posting Reel to Instagram…', text: 'It publishes publicly as soon as Instagram finishes processing.' }); }
     catch (e: any) { toast({ tone: 'error', title: 'Instagram upload failed', text: e.message }); }
   }
+  async function design(redo = false) {
+    setMenu(false);
+    if (dirty && !(await save(true))) return;
+    try { await api(`/api/videos/${slug}/design`, { method: 'POST', body: { redo } }); toast({ tone: 'info', title: 'Claude is designing the film…', text: 'Usually 10–20 minutes. Follow it in Activity; you can keep working.' }); }
+    catch (e: any) { toast({ tone: 'error', title: 'Could not start design', text: e.message }); }
+  }
   async function duplicate() { setMenu(false); const d = await api(`/api/videos/${slug}/duplicate`, { method: 'POST' }); go(`/v/${d.slug}`); }
   async function archive() { await api(`/api/videos/${slug}/archive`, { method: 'POST' }); toast({ tone: 'success', title: 'Moved to archive', text: 'videos/_archive — nothing was deleted' }); go('/'); }
 
@@ -122,6 +128,8 @@ export default function Workspace({ slug }: { slug: string }) {
   if (notFound) return <div className="p-10"><Empty icon={Film} title="Video not found" action={<Button onClick={() => go('/')}>Back to library</Button>} /></div>;
   if (!v || !s) return <div className="flex h-full items-center justify-center"><Loader2 className="size-6 animate-spin text-slate-400" /></div>;
   const previewsStale = v.previews.length > 0 && dirty;
+  const needsDesign = !v.designed;
+  const isCinematic = (s.style || '') === 'cinematic';
 
   return (
     <div className="flex h-full flex-col">
@@ -134,22 +142,31 @@ export default function Workspace({ slug }: { slug: string }) {
             {totals.secs > 70 && <Badge tone="amber">Long for a Short</Badge>}</div>
         </div>
         <Button icon={Save} loading={saving} onClick={() => save()} disabled={!dirty}><span className="hidden xl:inline">Save</span> <span className="kbd ml-1 hidden xl:inline">⌘S</span></Button>
-        <Button icon={Eye} onClick={() => run('preview')} disabled={!!job}><span className="hidden lg:inline">Storyboard</span></Button>
-        <Button icon={Clapperboard} variant="primary" onClick={() => run('render')} disabled={!!job}>{v.rendered ? 'Re-render' : 'Render'}</Button>
+        <Button icon={Eye} onClick={() => run('preview')} disabled={!!job || needsDesign} title={needsDesign ? 'Design the film first' : ''}><span className="hidden lg:inline">Storyboard</span></Button>
+        <Button icon={Clapperboard} variant="primary" onClick={() => run('render')} disabled={!!job || needsDesign} title={needsDesign ? 'Design the film first' : ''}>{v.rendered ? 'Re-render' : 'Render'}</Button>
         <Button icon={Youtube} onClick={() => setUploadOpen(true)} disabled={!v.rendered || !!job || v.stale}><span className="hidden lg:inline">Publish</span></Button>
         <div className="relative">
           <Button variant="ghost" icon={MoreHorizontal} onClick={() => setMenu(!menu)} />
           {menu && <div className="card absolute right-0 top-full z-30 mt-1 w-48 p-1 shadow-xl" onMouseLeave={() => setMenu(false)}>
             <button onClick={duplicate} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800"><Copy className="size-4" />Duplicate</button>
+            {isCinematic && !needsDesign && <button onClick={() => design(true)} disabled={!!job} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-slate-800"><Wand2 className="size-4" />Redesign with Claude</button>}
             <button onClick={() => { setMenu(false); setArchiveOpen(true); }} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"><Archive className="size-4" />Archive…</button>
           </div>}
         </div>
       </header>
+      {needsDesign && !job && (
+        <div className="flex items-center gap-4 border-b border-sky-200 bg-sky-50 px-5 py-3 text-sm dark:border-sky-500/20 dark:bg-sky-500/10">
+          <Wand2 className="size-5 shrink-0 text-sky-600" />
+          <div className="min-w-0 flex-1"><p className="font-medium text-sky-900 dark:text-sky-100">This cinematic film hasn't been designed yet.</p>
+            <p className="text-xs text-sky-800/80 dark:text-sky-200/70">Claude designs a one-off HyperFrames film for this script (look, motion, word-synced captions, sound), checks and reviews it, then renders. Usually 10–20 minutes, on your Claude plan.</p></div>
+          <Button variant="primary" icon={Wand2} onClick={() => design(false)}>Design with Claude</Button>
+        </div>
+      )}
       {job && (
         <div className="flex items-center gap-4 border-b border-brand-100 bg-brand-50 px-5 py-2.5 text-sm dark:border-brand-500/20 dark:bg-brand-500/10">
           <Loader2 className="size-4 animate-spin text-brand-600" />
           <span className="font-medium text-brand-700 dark:text-brand-100">{job.label}</span><span className="text-slate-600 dark:text-slate-300">{job.status === 'queued' ? 'Waiting for another render to finish…' : job.stage}</span>
-          <Progress value={job.progress} indeterminate={job.kind === 'upload'} className="max-w-sm flex-1" />
+          <Progress value={job.progress} indeterminate={job.kind === 'upload' || (job.kind === 'render' && isCinematic)} className="max-w-sm flex-1" />
           <span className="tabular-nums text-xs text-slate-500">{Math.round(job.progress * 100)}%</span>
           <button onClick={() => api(`/api/jobs/${job.id}/cancel`, { method: 'POST' })} className="ml-auto inline-flex items-center gap-1 text-xs text-red-600 hover:underline"><Ban className="size-3" />Cancel</button>
         </div>
@@ -174,7 +191,7 @@ export default function Workspace({ slug }: { slug: string }) {
                   </div>
                 </div>
                 <div className="mt-2 hidden items-center justify-end gap-0.5 group-hover:flex">
-                  {[[TestTube2, () => testClip(i), 'Test 1 second of this scene'], [ChevronUp, () => moveScene(i, -1), 'Move up'], [ChevronDown, () => moveScene(i, 1), 'Move down'], [CopyPlus, () => dupScene(i), 'Duplicate'], [Trash2, () => delScene(i), 'Delete']].map(([I, fn, t]: any, k) => (
+                  {[[TestTube2, () => (needsDesign ? toast({ tone: 'info', title: 'Design the film first', text: 'Use Design with Claude above.' }) : testClip(i)), 'Test 1 second of this scene'], [ChevronUp, () => moveScene(i, -1), 'Move up'], [ChevronDown, () => moveScene(i, 1), 'Move down'], [CopyPlus, () => dupScene(i), 'Duplicate'], [Trash2, () => delScene(i), 'Delete']].map(([I, fn, t]: any, k) => (
                     <button key={k} title={t} onClick={(e) => { e.stopPropagation(); fn(); }} className={cx('rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700', k === 4 && 'hover:!text-red-600')}><I className="size-3.5" /></button>))}
                 </div>
               </div>); })}
@@ -207,13 +224,13 @@ export default function Workspace({ slug }: { slug: string }) {
                       <p className="truncate px-2 py-1.5 text-[11px] text-slate-500"><b className="text-slate-700 dark:text-slate-200">{i + 1}</b> · {strip(scenes[i]?.headline || '')}</p>
                     </button>))}
                 </div>
-              </>) : <Empty icon={Eye} title="No storyboard yet" text="Get one still per scene in ~15 seconds before committing to a full render." action={<Button icon={Eye} onClick={() => run('preview')} disabled={!!job}>Build storyboard</Button>} />)}
+              </>) : <Empty icon={Eye} title="No storyboard yet" text="Get one still per scene in ~15 seconds before committing to a full render." action={<Button icon={Eye} onClick={() => run('preview')} disabled={!!job || needsDesign} title={needsDesign ? 'Design the film first' : ''}>Build storyboard</Button>} />)}
             {right === 'test' && (clip ? (
               <div className="space-y-3">
                 <p className="text-sm text-slate-600 dark:text-slate-300">Scene <b>{clip.scene + 1}</b> — 1.5 s with real motion, captions and sound. Check the hard effect here before spending 2 minutes on a full render.</p>
                 <video key={clip.url} src={clip.url} controls autoPlay loop playsInline className="mx-auto aspect-[9/16] max-h-[520px] w-auto rounded-xl bg-black shadow-lg" />
                 <Button className="w-full" icon={TestTube2} disabled={!!job} onClick={() => testClip(clip.scene)}>Re-test scene {clip.scene + 1}</Button>
-              </div>) : <Empty icon={TestTube2} title="Test 1 second first" text="Pro habit: render one second of the trickiest scene (real motion + audio, ~5 s) before the full 2-minute render." action={<Button icon={TestTube2} disabled={!!job} onClick={() => testClip(sel)}>Test scene {sel + 1}</Button>} />)}
+              </div>) : <Empty icon={TestTube2} title="Test 1 second first" text="Pro habit: render one second of the trickiest scene (real motion + audio, ~5 s) before the full 2-minute render." action={<Button icon={TestTube2} disabled={!!job || needsDesign} onClick={() => testClip(sel)}>Test scene {sel + 1}</Button>} />)}
             {right === 'final' && (v.finalUrl ? (
               <div className="space-y-4">
                 {v.stale && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">The script changed after this render. Re-render to include your edits.</p>}

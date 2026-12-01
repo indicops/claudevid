@@ -1,0 +1,78 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2191; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #14302c; font-family: PopD; }
+    #s4-stage { position: absolute; inset: 0; }
+    .t { position: absolute; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    .hide { opacity: 0; }
+    #s4-l1 { left: 120px; top: 300px; font-size: 60px; }
+    #s4-note { position: absolute; left: 120px; top: 378px; font-weight: 600; font-size: 34px; opacity: 0.7; }
+    #s4-chart { position: absolute; left: 120px; top: 470px; width: 768px; height: 260px; overflow: visible; }
+    #s4-dot { position: absolute; left: 858px; top: 478px; width: 44px; height: 44px; border-radius: 50%; background: #c2410c; opacity: 0; }
+    #s4-up { left: 630px; top: 620px; font-size: 64px; color: #c2410c; }
+    #s4-bar { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #s4-l2 { left: 120px; top: 770px; font-size: 52px; }
+    #s4-box { position: absolute; left: 120px; top: 860px; width: 768px; height: 96px; border: 6px solid #14302c; border-radius: 6px; }
+    #s4-fill { position: absolute; left: 126px; top: 866px; width: 756px; height: 84px; background: #14302c; transform-origin: 0 50%; transform: scaleX(0); }
+    #s4-slice { position: absolute; left: 640px; top: 866px; width: 242px; height: 84px; background: #c2410c; opacity: 0; }
+    #s4-l3 { left: 120px; top: 980px; font-size: 52px; }
+    #s4-l4 { left: 120px; top: 1280px; font-size: 76px; color: #c2410c; }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1080" data-height="1920">
+    <div id="s4-stage">
+      <div id="s4-a">
+        <div id="s4-l1" class="t hide">दुनिया में डीज़ल का दाम</div>
+        <div id="s4-note" class="hide">सांकेतिक</div>
+        <svg id="s4-chart" viewBox="0 0 768 260" fill="none">
+          <line class="ax" x1="0" y1="258" x2="768" y2="258" stroke="#14302c" stroke-opacity="0.35" stroke-width="4" pathLength="1" />
+          <polyline class="ln" points="0,220 70,206 130,214 200,190 260,198 330,160 390,172 450,120 520,132 580,86 650,70 700,40 760,30" stroke="#14302c" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" pathLength="1" />
+        </svg>
+        <div id="s4-dot"></div>
+        <div id="s4-up" class="t hide">महँगा ↑</div>
+      </div>
+      <div id="s4-bar">
+        <div id="s4-l2" class="t hide">निर्यातक कंपनियों का मुनाफ़ा</div>
+        <div id="s4-box" class="hide"></div>
+        <div id="s4-fill"></div>
+        <div id="s4-slice"></div>
+        <div id="s4-l3" class="t hide">हर निर्यात लीटर पर</div>
+        <div id="s4-l4" class="t hide">सरकार का हिस्सा</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const inn = (sel, at, d = 0.15) => tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: d, ease: 'power4.out' }, at);
+    // "दुनिया में डीज़ल" — the world price line draws, rising
+    inn('#s4-l1', 0.12, 0.18);
+    inn('#s4-note', 0.3);
+    tl.fromTo('#s4-chart .ax', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDasharray: 1, strokeDashoffset: 0, duration: 0.5, ease: 'expo.out' }, 0.15);
+    tl.fromTo('#s4-chart .ln', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDasharray: 1, strokeDashoffset: 0, duration: 0.85, ease: 'power2.inOut' }, 0.2);
+    // "महँगा" 0.9 — the top of the line lights
+    tl.fromTo('#s4-dot', { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, 0.98);
+    inn('#s4-up', 1.0);
+    // "विदेश बेचने वाली कंपनियों" 1.96 — the profit bar
+    inn('#s4-l2', 1.96);
+    tl.fromTo('#s4-box', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 2.1);
+    // "मुनाफ़ा" 3.46 — it fills; the focus leaves the price
+    tl.fromTo('#s4-dot', { backgroundColor: '#c2410c' }, { immediateRender: false, backgroundColor: '#14302c', duration: 0.25 }, 3.3);
+    tl.fromTo('#s4-up', { color: '#c2410c' }, { immediateRender: false, color: '#14302c', duration: 0.25 }, 3.3);
+    tl.fromTo('#s4-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'power2.out' }, 3.46);
+    // the price chart leaves; the bar rides up to the top of the frame
+    tl.fromTo('#s4-a', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.2, ease: 'power3.in' }, 4.55);
+    tl.fromTo('#s4-bar', { y: 0 }, { y: -420, duration: 0.7, ease: 'power2.inOut' }, 4.6);
+    // "हर निर्यात लीटर" 5.52
+    inn('#s4-l3', 5.6);
+    // "मुनाफ़े" 7.11 — the slice is marked; "हिस्सा" 7.79 — it splits off to the government
+    tl.fromTo('#s4-slice', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 7.11);
+    tl.fromTo('#s4-slice', { y: 0 }, { immediateRender: false, y: 300, duration: 0.6, ease: 'expo.out' }, 7.79);
+    tl.fromTo('#s4-fill', { scaleX: 1 }, { immediateRender: false, scaleX: 0.68, duration: 0.01 }, 7.79);
+    inn('#s4-l4', 7.95, 0.18);
+    // blur swap out
+    tl.fromTo('#s4-stage', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.17, ease: 'power3.in' }, 9.19);
+    window.__timelines['s4'] = tl;
+  </script>
+</template>

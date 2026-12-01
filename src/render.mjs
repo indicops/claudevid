@@ -111,9 +111,12 @@ async function shot(html, file, w = W, h = H) {
 const scenes = spec.scenes;
 const style = spec.style || SHEET.style || 'slides';
 if (style === 'cinematic') { // bespoke HyperFrames composition designed by Claude (make-cinematic skill)
-  if (process.env.PREVIEW || process.env.CLIP) { console.error('Cinematic videos preview inside HyperFrames: ask Claude for a 1-second test (hyperframes snapshot/render of that range).'); process.exit(1); }
   const { spawnSync } = await import('node:child_process');
-  const r = spawnSync(process.execPath, [path.resolve('src/hf-finish.mjs'), dir], { stdio: 'inherit' });
+  if (!fs.existsSync(path.join(dir, 'hf', 'index.html'))) { console.error('This cinematic video has not been designed yet — use "Design with Claude" in the studio (or ask Claude to run the make-cinematic skill).'); process.exit(1); }
+  const args = process.env.PREVIEW ? [path.resolve('src/hf-quick.mjs'), dir, 'preview']
+    : process.env.CLIP ? [path.resolve('src/hf-quick.mjs'), dir, 'clip', process.env.CLIP]
+    : [path.resolve('src/hf-finish.mjs'), dir];
+  const r = spawnSync(process.execPath, args, { stdio: 'inherit' });
   process.exit(r.status ?? 1);
 }
 if (process.env.CLIP && !ANIM_STYLES.includes(style)) { console.error('1-second test needs an animated style (slides render fully in ~15 s).'); process.exit(1); }

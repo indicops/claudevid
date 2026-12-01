@@ -1,0 +1,69 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #14302c; font-family: PopD; }
+    #s7-iris, #s7-a { position: absolute; inset: 0; }
+    #s7-ground { position: absolute; inset: 0; background-color: #f2ede2;
+      background-image: linear-gradient(to right, transparent 95px, rgba(20, 48, 44, 0.14) 95px, rgba(20, 48, 44, 0.14) 98px, transparent 98px),
+        repeating-linear-gradient(to bottom, transparent 0 62px, rgba(20, 48, 44, 0.06) 62px 64px); }
+    .t { position: absolute; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    .hide { opacity: 0; }
+    #s7-pump { position: absolute; left: 120px; top: 330px; width: 330px; height: 550px; overflow: visible; }
+    #s7-l1 { left: 500px; top: 360px; font-size: 60px; }
+    #s7-l2 { left: 500px; top: 455px; font-size: 60px; }
+    #s7-l3 { left: 500px; top: 590px; font-size: 64px; }
+    #s7-l4 { left: 500px; top: 680px; font-size: 64px; }
+    #s7-stamp { position: absolute; left: 290px; top: 780px; padding: 10px 30px 2px; border: 10px solid #c2410c; border-radius: 18px; color: #c2410c; font-weight: 800; font-size: 104px; line-height: 1.15; mix-blend-mode: multiply; white-space: nowrap; opacity: 0; }
+    #s7-end { position: absolute; left: 120px; top: 520px; width: 768px; text-align: center; }
+    #s7-h { left: 0; top: 0; width: 768px; font-size: 84px; }
+    #s7-s { left: 0; top: 150px; width: 768px; font-size: 104px; }
+    #s7-u { position: absolute; left: 134px; top: 290px; width: 500px; height: 14px; background: #c2410c; transform-origin: 0 50%; transform: scaleX(0); }
+  </style>
+  <div id="root" data-composition-id="s7" data-width="1080" data-height="1920">
+    <div id="s7-iris">
+      <div id="s7-ground"></div>
+      <div id="s7-a">
+        <svg id="s7-pump" viewBox="0 0 300 500" fill="none">
+          <rect x="30" y="20" width="190" height="430" rx="20" stroke="#14302c" stroke-width="12" />
+          <rect x="60" y="60" width="130" height="110" rx="10" fill="#14302c" />
+          <rect x="60" y="200" width="130" height="18" rx="4" fill="#14302c" />
+          <rect x="60" y="244" width="58" height="58" rx="8" stroke="#14302c" stroke-width="8" />
+          <rect x="132" y="244" width="58" height="58" rx="8" stroke="#14302c" stroke-width="8" />
+          <path d="M220 120 h30 a20 20 0 0 1 20 20 v190 a20 20 0 0 1 -20 20 h-6" stroke="#14302c" stroke-width="12" stroke-linecap="round" />
+          <rect x="230" y="340" width="28" height="74" rx="6" fill="#14302c" />
+          <rect x="0" y="450" width="250" height="34" rx="6" fill="#14302c" />
+        </svg>
+        <div id="s7-l1" class="t">घरेलू डीज़ल</div>
+        <div id="s7-l2" class="t hide">पर टैक्स</div>
+        <div id="s7-l3" class="t hide">कोई बदलाव</div>
+        <div id="s7-l4" class="t hide">नहीं</div>
+        <div id="s7-stamp">असर नहीं</div>
+      </div>
+      <div id="s7-end">
+        <div id="s7-h" class="t hide">@Indicopstube</div>
+        <div id="s7-s" class="t hide">सब्सक्राइब करें</div>
+        <div id="s7-u"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const inn = (sel, at, d = 0.15) => tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: d, ease: 'power4.out' }, at);
+    // iris opens from S6's "नई दर" tag onto the pump (callback to the hook)
+    tl.fromTo('#s7-iris', { clipPath: 'circle(0px at 530px 930px)' }, { clipPath: 'circle(2200px at 530px 930px)', duration: 0.3, ease: 'power2.in' }, 0);
+    // "डीज़ल पर टैक्स" 0.71–1.22
+    inn('#s7-l2', 1.0);
+    // "नहीं बदला" 1.49
+    inn('#s7-l3', 1.49); inn('#s7-l4', 1.61);
+    // "असर" 3.55 — stamped on the pump
+    tl.fromTo('#s7-stamp', { opacity: 0, scale: 1.35, rotation: -7 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.32, ease: 'back.out(1.6)' }, 3.55);
+    // "ऐसी" 4.28 — the pump lifts away; the sign-off prints and holds to the end
+    tl.fromTo('#s7-a', { y: 0, opacity: 1 }, { y: -90, opacity: 0, duration: 0.3, ease: 'power3.in' }, 4.28);
+    inn('#s7-h', 4.6, 0.18);
+    inn('#s7-s', 4.8, 0.18);
+    // "सब्सक्राइब" 6.21 — underline draws
+    tl.fromTo('#s7-u', { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: 'expo.out' }, 6.21);
+    window.__timelines['s7'] = tl;
+  </script>
+</template>

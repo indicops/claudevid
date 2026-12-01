@@ -1,0 +1,76 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #14302c; font-family: PopD; }
+    #s1-cam { position: absolute; inset: 0; }
+    .t { position: absolute; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    .num { position: absolute; font-family: 'League Gothic'; line-height: 0.86; white-space: nowrap; }
+    .rs { font-family: PopD; font-weight: 800; }
+    #s1-l1 { left: 120px; top: 300px; font-size: 92px; }
+    #s1-six { left: 120px; top: 410px; font-size: 560px; color: #c2410c; }
+    #s1-six .rs { font-size: 210px; vertical-align: 0.95em; margin-right: 6px; }
+    #s1-l3 { left: 120px; top: 900px; font-size: 112px; }
+    #s1-atf { position: absolute; left: 600px; top: 470px; width: 288px; height: 400px; }
+    #s1-atf .lab { position: absolute; left: 0; top: 0; font-weight: 800; font-size: 64px; white-space: nowrap; }
+    #s1-atf .num { left: 0; top: 96px; font-size: 300px; }
+    #s1-atf .rs { font-size: 120px; vertical-align: 0.95em; margin-right: 4px; }
+    #s1-atf .rule { position: absolute; left: -36px; top: 10px; width: 8px; height: 380px; background: #14302c; }
+    #s1-pump { position: absolute; left: 120px; top: 330px; width: 360px; height: 600px; overflow: visible; }
+    #s1-win { position: absolute; left: 192px; top: 402px; width: 156px; height: 132px; display: flex; align-items: center; justify-content: center; color: #f2ede2; font-family: 'League Gothic'; font-size: 104px; line-height: 1; }
+    #s1-win .rs { font-size: 56px; margin-right: 8px; }
+    #s1-q1 { left: 540px; top: 420px; font-size: 76px; }
+    #s1-q2 { left: 540px; top: 520px; font-size: 104px; }
+    #s1-stamp { position: absolute; left: 520px; top: 730px; padding: 10px 30px 2px; border: 10px solid #c2410c; border-radius: 18px; color: #c2410c; font-weight: 800; font-size: 120px; line-height: 1.15; mix-blend-mode: multiply; opacity: 0; }
+    .hide { opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1080" data-height="1920">
+    <div id="s1-cam">
+      <div id="s1-hook">
+        <div id="s1-l1" class="t">डीज़ल पर</div>
+        <div id="s1-six" class="num"><span class="rs">₹</span>6</div>
+        <div id="s1-l3" class="t">टैक्स कम!</div>
+        <div id="s1-atf" class="hide"><div class="rule"></div><div class="lab">ATF पर</div><div class="num"><span class="rs">₹</span>5</div></div>
+      </div>
+      <svg id="s1-pump" class="hide" viewBox="0 0 300 500" fill="none">
+        <rect class="dr" x="30" y="20" width="190" height="430" rx="20" stroke="#14302c" stroke-width="12" pathLength="1" />
+        <rect class="fl" x="60" y="60" width="130" height="110" rx="10" fill="#14302c" />
+        <rect class="fl" x="60" y="200" width="130" height="18" rx="4" fill="#14302c" />
+        <rect class="dr" x="60" y="244" width="58" height="58" rx="8" stroke="#14302c" stroke-width="8" pathLength="1" />
+        <rect class="dr" x="132" y="244" width="58" height="58" rx="8" stroke="#14302c" stroke-width="8" pathLength="1" />
+        <path class="dr" d="M220 120 h30 a20 20 0 0 1 20 20 v190 a20 20 0 0 1 -20 20 h-6" stroke="#14302c" stroke-width="12" stroke-linecap="round" pathLength="1" />
+        <rect class="fl" x="230" y="340" width="28" height="74" rx="6" fill="#14302c" />
+        <rect class="fl" x="0" y="450" width="250" height="34" rx="6" fill="#14302c" />
+      </svg>
+      <div id="s1-win" class="hide"><span class="rs">₹</span>?</div>
+      <div id="s1-q1" class="t hide">पंप पर</div>
+      <div id="s1-q2" class="t hide">सस्ता?</div>
+      <div id="s1-stamp">नहीं!</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const inn = (sel, at, d = 0.15) => tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: d, ease: 'power4.out' }, at);
+    // frame 0 is the hook: "डीज़ल पर ₹6 टैक्स कम!" already printed (no entrance)
+    // "ATF" 1.15 — the second column prints
+    tl.fromTo('#s1-atf .rule', { scaleY: 0, transformOrigin: '50% 0%' }, { scaleY: 1, duration: 0.5, ease: 'expo.out' }, 1.1);
+    inn('#s1-atf', 1.15, 0.18);
+    // "पर क्या" 3.11 — the claim blurs out, the pump draws
+    tl.fromTo('#s1-hook', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 2.9);
+    tl.fromTo('#s1-pump', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, 2.98);
+    tl.fromTo('#s1-pump .dr', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDasharray: 1, strokeDashoffset: 0, duration: 0.6, ease: 'power2.out', stagger: 0.04 }, 2.98);
+    tl.fromTo('#s1-pump .fl', { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.04 }, 3.05);
+    // "पंप" 3.52
+    inn('#s1-q1', 3.52);
+    inn('#s1-win', 3.6);
+    // "सस्ता" 4.61
+    inn('#s1-q2', 4.61, 0.18);
+    // "नहीं!" 5.31 — stamped
+    tl.fromTo('#s1-stamp', { opacity: 0, scale: 1.35, rotation: -7 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.32, ease: 'back.out(1.6)' }, 5.31);
+    // whip out left, accelerating, with blur (S2 lands from the right)
+    tl.fromTo('#s1-cam', { x: 0, filter: 'blur(0px)' }, { x: -560, filter: 'blur(18px)', duration: 0.25, ease: 'power3.in' }, 6.05);
+    window.__timelines['s1'] = tl;
+  </script>
+</template>

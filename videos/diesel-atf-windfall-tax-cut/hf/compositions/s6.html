@@ -1,0 +1,105 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2192; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #14302c; font-family: PopD; }
+    #s6-cam { position: absolute; inset: 0; }
+    .t { position: absolute; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    .num { position: absolute; font-family: 'League Gothic'; line-height: 0.86; white-space: nowrap; }
+    .rs { font-family: PopD; font-weight: 800; font-size: 0.42em; vertical-align: 0.9em; margin-right: 4px; }
+    .hide { opacity: 0; }
+    #s6-cal { position: absolute; left: 120px; top: 310px; width: 250px; height: 270px; border: 8px solid #14302c; border-radius: 10px; background: #f2ede2; opacity: 0; }
+    #s6-cal .hd { position: absolute; left: 0; top: 0; right: 0; height: 74px; background: #14302c; color: #f2ede2; font-weight: 800; font-size: 46px; line-height: 74px; text-align: center; }
+    #s6-cal .d { position: absolute; left: 0; right: 0; top: 86px; text-align: center; font-family: 'League Gothic'; font-size: 190px; line-height: 0.86; }
+    #s6-new { left: 410px; top: 400px; font-size: 84px; }
+    .rl { font-size: 64px; left: 120px; }
+    #s6-r1l { top: 690px; } #s6-r2l { top: 890px; }
+    .old { left: 330px; font-size: 120px; opacity: 0.55; }
+    #s6-r1o { top: 680px; } #s6-r2o { top: 880px; }
+    .st { position: absolute; left: 322px; height: 10px; background: #14302c; transform-origin: 0 50%; transform: scaleX(0); }
+    #s6-r1s { top: 735px; width: 150px; } #s6-r2s { top: 935px; width: 222px; }
+    .arr { position: absolute; left: 610px; font-weight: 800; font-size: 64px; }
+    #s6-r1a { top: 690px; } #s6-r2a { top: 890px; }
+    .nw { left: 700px; font-size: 180px; color: #14302c; }
+    #s6-r1n { top: 640px; } #s6-r2n { top: 840px; }
+    #s6-b { opacity: 0; }
+    #s6-hd { left: 120px; top: 310px; font-size: 96px; }
+    #s6-intl { position: absolute; left: 120px; top: 440px; font-weight: 600; font-size: 44px; }
+    #s6-chart { position: absolute; left: 120px; top: 510px; width: 768px; height: 250px; overflow: visible; }
+    .cell { position: absolute; top: 790px; width: 44px; height: 44px; border: 5px solid #14302c; border-radius: 6px; }
+    .cell i { position: absolute; inset: 3px; background: #14302c; border-radius: 2px; transform: scale(0); }
+    #s6-avg { left: 120px; top: 880px; font-size: 72px; color: #c2410c; }
+    #s6-tag { position: absolute; left: 380px; top: 884px; height: 92px; padding: 0 30px; border-radius: 14px; background: #14302c; color: #f2ede2; font-weight: 800; font-size: 60px; line-height: 92px; white-space: nowrap; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s6" data-width="1080" data-height="1920">
+    <div id="s6-cam">
+      <div id="s6-a">
+        <div id="s6-cal"><div class="hd">दिसंबर</div><div class="d">1</div></div>
+        <div id="s6-new" class="t hide">से नई दरें</div>
+        <div id="s6-r1l" class="t rl hide">डीज़ल</div>
+        <div id="s6-r1o" class="num old hide"><span class="rs">₹</span>14</div>
+        <div id="s6-r1s" class="st"></div>
+        <div id="s6-r1a" class="arr hide">→</div>
+        <div id="s6-r1n" class="num nw hide"><span class="rs">₹</span>8</div>
+        <div id="s6-r2l" class="t rl hide">ATF</div>
+        <div id="s6-r2o" class="num old hide"><span class="rs">₹</span>12.5</div>
+        <div id="s6-r2s" class="st"></div>
+        <div id="s6-r2a" class="arr hide">→</div>
+        <div id="s6-r2n" class="num nw hide"><span class="rs">₹</span>7.5</div>
+      </div>
+      <div id="s6-b">
+        <div id="s6-hd" class="t hide">हर 15 दिन</div>
+        <div id="s6-intl" class="hide">अंतरराष्ट्रीय कीमतें (सांकेतिक)</div>
+        <svg id="s6-chart" viewBox="0 0 768 250" fill="none">
+          <polyline class="ln" points="20,150 71,96 122,170 173,60 224,128 275,40 326,150 377,90 428,190 479,70 530,140 581,52 632,170 683,100 734,130" stroke="#14302c" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" pathLength="1" />
+          <line class="av" x1="0" y1="116" x2="768" y2="116" stroke="#c2410c" stroke-width="10" stroke-dasharray="26 16" />
+        </svg>
+        <div class="cell" style="left:120px"><i></i></div><div class="cell" style="left:171px"><i></i></div><div class="cell" style="left:222px"><i></i></div>
+        <div class="cell" style="left:273px"><i></i></div><div class="cell" style="left:324px"><i></i></div><div class="cell" style="left:375px"><i></i></div>
+        <div class="cell" style="left:426px"><i></i></div><div class="cell" style="left:477px"><i></i></div><div class="cell" style="left:528px"><i></i></div>
+        <div class="cell" style="left:579px"><i></i></div><div class="cell" style="left:630px"><i></i></div><div class="cell" style="left:681px"><i></i></div>
+        <div class="cell" style="left:732px"><i></i></div><div class="cell" style="left:783px"><i></i></div><div class="cell" style="left:834px"><i></i></div>
+        <div id="s6-avg" class="t hide">औसत</div>
+        <div id="s6-tag">= नई दर</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const inn = (sel, at, d = 0.15) => tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: d, ease: 'power4.out' }, at);
+    // whip in from below: lands blurred, sharpens
+    tl.fromTo('#s6-cam', { y: 560, filter: 'blur(18px)' }, { y: 0, filter: 'blur(0px)', duration: 0.22, ease: 'expo.out' }, 0);
+    // "एक दिसंबर" 0.45 — the calendar page drops
+    tl.fromTo('#s6-cal', { opacity: 0, y: -40, rotation: -5 }, { opacity: 1, y: 0, rotation: -2, duration: 0.55, ease: 'back.out(1.4)' }, 0.12);
+    inn('#s6-new', 0.64);
+    // "डीज़ल" 1.32 — old rate, struck; "आठ" 2.47 — the new rate
+    inn('#s6-r1l', 1.32); inn('#s6-r1o', 1.45);
+    tl.fromTo('#s6-r1s', { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: 'power3.out' }, 2.2);
+    inn('#s6-r1a', 2.3);
+    tl.fromTo('#s6-r1n', { opacity: 0, scale: 1.3, color: '#c2410c' }, { opacity: 1, scale: 1, color: '#c2410c', duration: 0.32, ease: 'back.out(1.6)' }, 2.47);
+    // "ATF" 3.4 — same; "साढ़े सात" 4.13 — focus moves to ₹7.5
+    inn('#s6-r2l', 3.4); inn('#s6-r2o', 3.5);
+    tl.fromTo('#s6-r2s', { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: 'power3.out' }, 3.93);
+    inn('#s6-r2a', 4.0);
+    tl.fromTo('#s6-r1n', { color: '#c2410c' }, { immediateRender: false, color: '#14302c', duration: 0.25 }, 4.0);
+    tl.fromTo('#s6-r2n', { opacity: 0, scale: 1.3, color: '#c2410c' }, { opacity: 1, scale: 1, color: '#c2410c', duration: 0.32, ease: 'back.out(1.6)' }, 4.13);
+    // "दरें" 5.64 — blur swap to how the rate is set
+    tl.fromTo('#s6-a', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 5.45);
+    tl.fromTo('#s6-b', { opacity: 0 }, { opacity: 1, duration: 0.01 }, 5.63);
+    inn('#s6-hd', 5.64, 0.18);
+    // "पंद्रह दिन" 6.19 — fifteen days tick off
+    tl.fromTo('#s6-b .cell i', { scale: 0 }, { scale: 1, duration: 0.2, ease: 'back.out(1.6)', stagger: 0.05 }, 6.19);
+    // "अंतरराष्ट्रीय कीमतों" 7.07 — the price line jumps around
+    inn('#s6-intl', 7.07);
+    tl.fromTo('#s6-chart .ln', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDasharray: 1, strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, 7.1);
+    // "औसत" 8.6 — the flat average draws through it
+    tl.fromTo('#s6-chart .av', { opacity: 0, scaleX: 0, transformOrigin: '0px 116px' }, { opacity: 1, scaleX: 1, transformOrigin: '0px 116px', duration: 0.5, ease: 'expo.out' }, 8.55);
+    tl.fromTo('#s6-chart .ln', { opacity: 1 }, { immediateRender: false, opacity: 0.35, duration: 0.3 }, 8.6);
+    inn('#s6-avg', 8.6);
+    // "तय" 9.15 — becomes the new rate
+    tl.fromTo('#s6-tag', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.45, ease: 'expo.out' }, 9.15);
+    window.__timelines['s6'] = tl;
+  </script>
+</template>

@@ -1,0 +1,71 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2192; }
+    #root { position: absolute; inset: 0; color: #14302c; font-family: PopD; }
+    #s2-cam { position: absolute; inset: 0; }
+    .t { position: absolute; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    .hide { opacity: 0; }
+    #s2-pump { position: absolute; left: 120px; top: 310px; width: 138px; height: 230px; }
+    #s2-l1 { left: 300px; top: 360px; font-size: 72px; }
+    #s2-l1s { position: absolute; left: 300px; top: 340px; font-weight: 600; font-size: 40px; }
+    #s2-strike { position: absolute; left: 104px; top: 430px; width: 650px; height: 12px; background: #14302c; transform-origin: 0 50%; transform: scaleX(0); }
+    #s2-l2 { left: 120px; top: 560px; font-size: 80px; }
+    #s2-ship { position: absolute; left: 120px; top: 650px; width: 560px; height: 236px; overflow: visible; }
+    #s2-tag { position: absolute; left: 640px; top: 470px; width: 230px; height: 104px; background: #c2410c; border-radius: 14px; color: #f2ede2; font-weight: 800; font-size: 60px; line-height: 104px; padding-left: 58px; white-space: nowrap; }
+    #s2-tag::before { content: ''; position: absolute; left: 18px; top: 38px; width: 28px; height: 28px; border-radius: 50%; background: #f2ede2; }
+    #s2-title { left: 120px; top: 940px; font-size: 104px; }
+    #s2-title span { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1080" data-height="1920">
+    <div id="s2-cam">
+      <div id="s2-lane1" class="hide">
+        <svg id="s2-pump" viewBox="0 0 300 500" fill="none">
+          <rect x="30" y="20" width="190" height="430" rx="20" stroke="#14302c" stroke-width="18" />
+          <rect x="60" y="60" width="130" height="110" rx="10" fill="#14302c" />
+          <rect x="60" y="200" width="130" height="22" rx="4" fill="#14302c" />
+          <path d="M220 120 h30 a20 20 0 0 1 20 20 v190 a20 20 0 0 1 -20 20 h-6" stroke="#14302c" stroke-width="18" stroke-linecap="round" />
+          <rect x="0" y="450" width="250" height="40" rx="6" fill="#14302c" />
+        </svg>
+        <div id="s2-l1" class="t">देश में बिक्री</div>
+      </div>
+      <div id="s2-strike"></div>
+      <div id="s2-l2" class="t hide">निर्यात</div>
+      <svg id="s2-ship" class="hide" viewBox="0 0 520 220">
+        <rect x="70" y="84" width="70" height="40" rx="20" fill="#14302c" />
+        <rect x="160" y="84" width="70" height="40" rx="20" fill="#14302c" />
+        <rect x="250" y="84" width="70" height="40" rx="20" fill="#14302c" />
+        <rect x="380" y="46" width="96" height="78" rx="6" fill="#14302c" />
+        <rect x="396" y="62" width="18" height="14" fill="#f2ede2" /><rect x="420" y="62" width="18" height="14" fill="#f2ede2" /><rect x="444" y="62" width="18" height="14" fill="#f2ede2" />
+        <rect x="414" y="12" width="30" height="40" rx="4" fill="#14302c" />
+        <polygon points="0,120 520,120 478,196 34,196" fill="#14302c" />
+        <path d="M-20 214 q 30 -14 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0" stroke="#14302c" stroke-width="7" fill="none" stroke-linecap="round" />
+      </svg>
+      <div id="s2-tag" class="hide">टैक्स</div>
+      <div id="s2-title" class="t"><span id="s2-w1" class="hide">विंडफ़ॉल</span> <span id="s2-w2" class="hide">टैक्स</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const inn = (sel, at, d = 0.15) => tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: d, ease: 'power4.out' }, at);
+    // whip in from the right: lands blurred, sharpens
+    tl.fromTo('#s2-cam', { x: 560, filter: 'blur(18px)' }, { x: 0, filter: 'blur(0px)', duration: 0.22, ease: 'expo.out' }, 0);
+    // "टैक्स" 0.22 — the customs tag drops in
+    tl.fromTo('#s2-tag', { opacity: 0, y: -40, rotation: -14 }, { opacity: 1, y: 0, rotation: -6, duration: 0.55, ease: 'back.out(1.6)' }, 0.22);
+    // "देश" 0.52 — lane 1: sold at home
+    tl.fromTo('#s2-lane1', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: 'expo.out' }, 0.36);
+    // "नहीं" 1.99 — struck through
+    tl.fromTo('#s2-strike', { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: 'power3.out' }, 1.99);
+    tl.fromTo('#s2-lane1', { opacity: 1 }, { immediateRender: false, opacity: 0.45, duration: 0.3 }, 2.15);
+    // "निर्यात" 2.53 — lane 2: the tanker sails in, the tag travels onto it
+    inn('#s2-l2', 2.53);
+    tl.fromTo('#s2-ship', { opacity: 0, x: -760 }, { opacity: 1, x: 0, duration: 0.9, ease: 'expo.out' }, 2.45);
+    tl.fromTo('#s2-tag', { x: 0, y: 0, rotation: -6 }, { immediateRender: false, x: -350, y: 280, rotation: 4, duration: 0.7, ease: 'power2.inOut' }, 2.95);
+    // "विंडफ़ॉल" 4.34 / "टैक्स" 4.84 — the name prints word by word, then holds still
+    inn('#s2-w1', 4.34);
+    inn('#s2-w2', 4.84);
+    window.__timelines['s2'] = tl;
+  </script>
+</template>

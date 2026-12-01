@@ -10,12 +10,12 @@ export type Script = {
 };
 export type VideoSummary = {
   slug: string; title: string; style: string; scenes: number; words: number; estSeconds: number; updatedAt: number;
-  rendered: boolean; stale: boolean; duration: number | null; finalUrl: string | null; thumbUrl: string | null;
+  rendered: boolean; stale: boolean; designed: boolean; duration: number | null; finalUrl: string | null; thumbUrl: string | null;
   youtube: { id: string; url: string; at: string } | null; instagram: { id: string; permalink: string; username: string } | null; running: string | null;
 };
 export type VideoDetail = VideoSummary & { script: Script; previews: { t: number; url: string }[]; meta: any };
 export type Job = {
-  id: string; kind: 'preview' | 'render' | 'upload' | 'generate'; slug: string | null; label: string;
+  id: string; kind: 'preview' | 'render' | 'upload' | 'generate' | 'design'; slug: string | null; label: string;
   status: 'queued' | 'running' | 'done' | 'error'; progress: number; stage: string; log: string[]; result: any; error: string | null;
   createdAt: number; startedAt?: number; finishedAt?: number; updatedAt?: number;
 };

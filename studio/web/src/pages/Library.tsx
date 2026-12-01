@@ -14,6 +14,7 @@ export function StatusBadge({ v }: { v: VideoSummary }) {
   if (v.youtube && v.instagram) return <Badge tone="red"><Youtube className="size-3" />YouTube + Instagram</Badge>;
   if (v.instagram) return <Badge tone="red"><Instagram className="size-3" />On Instagram</Badge>;
   if (v.youtube) return <Badge tone="red"><Youtube className="size-3" />On YouTube</Badge>;
+  if (!v.designed) return <Badge tone="blue">Needs design</Badge>;
   if (v.stale) return <Badge tone="amber">Needs re-render</Badge>;
   if (v.rendered) return <Badge tone="green"><CheckCircle2 className="size-3" />Rendered</Badge>;
   return <Badge>Draft</Badge>;
