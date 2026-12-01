@@ -180,6 +180,15 @@ app.post('/api/videos/:slug/preview', wrap((req, res) => {
   });
   res.json(jobPublic(j));
 }));
+app.post('/api/videos/:slug/clip', wrap((req, res) => {
+  const slug = req.params.slug; const d = vdir(slug); const scene = Math.max(0, parseInt(req.body?.scene ?? 0, 10) || 0);
+  const j = createJob('preview', slug, `1-second test · scene ${scene + 1}`, async (j) => {
+    await runProc(j, process.execPath, ['src/render.mjs', `videos/${slug}`], { CLIP: `scene:${scene}` }, renderProgress(j));
+    const f = path.join(d, 'out', 'clip.mp4');
+    return { clipUrl: `/media/${slug}/out/clip.mp4?v=${Math.round(fs.statSync(f).mtimeMs)}`, scene };
+  });
+  res.json(jobPublic(j));
+}));
 app.post('/api/videos/:slug/render', wrap((req, res) => {
   const slug = req.params.slug; vdir(slug);
   const j = createJob('render', slug, 'Full render', async (j) => {

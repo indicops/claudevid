@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Camera as Instagram, ArrowLeft, Save, Eye, Clapperboard, CirclePlay as Youtube, Copy, Archive, Plus, ChevronUp, ChevronDown, Trash2, CopyPlus, Loader2, Film, LayoutPanelTop, FileJson, FileText, Download, ExternalLink, AlertTriangle, MoreHorizontal, Ban } from 'lucide-react';
+import { Camera as Instagram, TestTube2, ArrowLeft, Save, Eye, Clapperboard, CirclePlay as Youtube, Copy, Archive, Plus, ChevronUp, ChevronDown, Trash2, CopyPlus, Loader2, Film, LayoutPanelTop, FileJson, FileText, Download, ExternalLink, AlertTriangle, MoreHorizontal, Ban } from 'lucide-react';
 import { api, strip, wordsOf, fmtDur, STYLE_INFO, type VideoDetail, type Script, type Scene } from '../api';
 import { Badge, Button, Empty, Modal, Progress, Tabs, cx, useToast } from '../components/ui';
 import SceneEditor from '../components/SceneEditor';
@@ -64,7 +64,7 @@ export default function Workspace({ slug }: { slug: string }) {
   const [s, setS] = useState<Script | null>(null); const [dirty, setDirty] = useState(false);
   const [sel, setSel] = useState(0); const [tab, setTab] = useState('scene'); const [right, setRight] = useState('storyboard');
   const [saving, setSaving] = useState(false); const [sheets, setSheets] = useState<any[]>([]);
-  const [menu, setMenu] = useState(false); const [uploadOpen, setUploadOpen] = useState(false); const [archiveOpen, setArchiveOpen] = useState(false);
+  const [menu, setMenu] = useState(false); const [clip, setClip] = useState<{ url: string; scene: number } | null>(null); const [uploadOpen, setUploadOpen] = useState(false); const [archiveOpen, setArchiveOpen] = useState(false);
   const toast = useToast(); const { forSlug, onDone } = useJobs();
   const job = forSlug(slug);
   const loaded = useRef(false);
@@ -76,7 +76,7 @@ export default function Workspace({ slug }: { slug: string }) {
     } catch { setNotFound(true); }
   }, [slug]);
   useEffect(() => { loaded.current = false; load(); api('/api/styles').then((x) => setSheets(x.sheets)); }, [slug]);
-  useEffect(() => onDone((j) => { if (j.slug === slug) { load(true); if (j.kind === 'render' && j.status === 'done') setRight('final'); if (j.kind === 'preview' && j.status === 'done') setRight('storyboard'); } }), [slug]);
+  useEffect(() => onDone((j) => { if (j.slug === slug) { load(true); if (j.kind === 'render' && j.status === 'done') setRight('final'); if (j.kind === 'preview' && j.status === 'done') { if (j.result?.clipUrl) { setClip({ url: j.result.clipUrl, scene: j.result.scene }); setRight('test'); } else setRight('storyboard'); } } }), [slug]);
 
   const update = (p: Partial<Script>) => { setS((x) => ({ ...x!, ...p })); setDirty(true); };
   const updateScene = (i: number, sc: Scene) => { setS((x) => ({ ...x!, scenes: x!.scenes.map((o, k) => (k === i ? sc : o)) })); setDirty(true); };
@@ -93,6 +93,11 @@ export default function Workspace({ slug }: { slug: string }) {
     if (dirty && !(await save(true))) return;
     try { await api(`/api/videos/${slug}/${kind}`, { method: 'POST' }); toast({ tone: 'info', title: kind === 'preview' ? 'Building storyboard…' : 'Render queued', text: kind === 'render' ? 'About 2 minutes. You can keep editing.' : '~15 seconds' }); }
     catch (e: any) { toast({ tone: 'error', title: 'Could not start', text: e.message }); }
+  }
+  async function testClip(scene: number) {
+    if (dirty && !(await save(true))) return;
+    try { await api(`/api/videos/${slug}/clip`, { method: 'POST', body: { scene } }); toast({ tone: 'info', title: `Testing 1 second of scene ${scene + 1}…`, text: 'Real motion + audio, ~5 seconds' }); }
+    catch (e: any) { toast({ tone: 'error', title: 'Could not start test', text: e.message }); }
   }
   async function upload(visibility: string) {
     setUploadOpen(false);
@@ -169,8 +174,8 @@ export default function Workspace({ slug }: { slug: string }) {
                   </div>
                 </div>
                 <div className="mt-2 hidden items-center justify-end gap-0.5 group-hover:flex">
-                  {[[ChevronUp, () => moveScene(i, -1), 'Move up'], [ChevronDown, () => moveScene(i, 1), 'Move down'], [CopyPlus, () => dupScene(i), 'Duplicate'], [Trash2, () => delScene(i), 'Delete']].map(([I, fn, t]: any, k) => (
-                    <button key={k} title={t} onClick={(e) => { e.stopPropagation(); fn(); }} className={cx('rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700', k === 3 && 'hover:!text-red-600')}><I className="size-3.5" /></button>))}
+                  {[[TestTube2, () => testClip(i), 'Test 1 second of this scene'], [ChevronUp, () => moveScene(i, -1), 'Move up'], [ChevronDown, () => moveScene(i, 1), 'Move down'], [CopyPlus, () => dupScene(i), 'Duplicate'], [Trash2, () => delScene(i), 'Delete']].map(([I, fn, t]: any, k) => (
+                    <button key={k} title={t} onClick={(e) => { e.stopPropagation(); fn(); }} className={cx('rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700', k === 4 && 'hover:!text-red-600')}><I className="size-3.5" /></button>))}
                 </div>
               </div>); })}
           </div>
@@ -190,7 +195,7 @@ export default function Workspace({ slug }: { slug: string }) {
 
         {/* preview */}
         <aside className="flex w-[300px] shrink-0 flex-col border-l 2xl:w-[400px] border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <Tabs className="px-4" value={right} onChange={setRight} tabs={[{ id: 'storyboard', label: 'Storyboard', icon: LayoutPanelTop, count: v.previews.length || null }, { id: 'final', label: 'Final video', icon: Film }]} />
+          <Tabs className="px-4" value={right} onChange={setRight} tabs={[{ id: 'storyboard', label: 'Storyboard', icon: LayoutPanelTop, count: v.previews.length || null }, { id: 'test', label: '1s test', icon: TestTube2 }, { id: 'final', label: 'Final video', icon: Film }]} />
           <div className="scroll-thin flex-1 overflow-y-auto p-4">
             {right === 'storyboard' && (v.previews.length ? (
               <>
@@ -203,6 +208,12 @@ export default function Workspace({ slug }: { slug: string }) {
                     </button>))}
                 </div>
               </>) : <Empty icon={Eye} title="No storyboard yet" text="Get one still per scene in ~15 seconds before committing to a full render." action={<Button icon={Eye} onClick={() => run('preview')} disabled={!!job}>Build storyboard</Button>} />)}
+            {right === 'test' && (clip ? (
+              <div className="space-y-3">
+                <p className="text-sm text-slate-600 dark:text-slate-300">Scene <b>{clip.scene + 1}</b> — 1.5 s with real motion, captions and sound. Check the hard effect here before spending 2 minutes on a full render.</p>
+                <video key={clip.url} src={clip.url} controls autoPlay loop playsInline className="mx-auto aspect-[9/16] max-h-[520px] w-auto rounded-xl bg-black shadow-lg" />
+                <Button className="w-full" icon={TestTube2} disabled={!!job} onClick={() => testClip(clip.scene)}>Re-test scene {clip.scene + 1}</Button>
+              </div>) : <Empty icon={TestTube2} title="Test 1 second first" text="Pro habit: render one second of the trickiest scene (real motion + audio, ~5 s) before the full 2-minute render." action={<Button icon={TestTube2} disabled={!!job} onClick={() => testClip(sel)}>Test scene {sel + 1}</Button>} />)}
             {right === 'final' && (v.finalUrl ? (
               <div className="space-y-4">
                 {v.stale && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">The script changed after this render. Re-render to include your edits.</p>}

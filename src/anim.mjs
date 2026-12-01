@@ -251,9 +251,12 @@ export async function renderAnimated({ browser, styleName, spec, scenes, timelin
   const vf = scale !== 1 ? ['-vf', `scale=${W}:${H}:flags=neighbor`] : [];
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', scale !== 1 ? 'png' : 'mjpeg', '-framerate', String(fps), '-i', '-',
     ...vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(fps), outVideo], { stdio: ['pipe', 'inherit', 'inherit'] });
-  const frames = Math.ceil(total * fps);
+  // CLIP="start,dur" → render only that window (the "1-second test" before a full render)
+  const [c0, cd] = (process.env.CLIP || '').split(',').map(Number);
+  const f0 = process.env.CLIP ? Math.max(0, Math.floor(c0 * fps)) : 0;
+  const frames = process.env.CLIP ? Math.max(1, Math.ceil(cd * fps)) : Math.ceil(total * fps);
   for (let f = 0; f < frames; f++) {
-    await page.evaluate((t) => window.render(t), f / fps);
+    await page.evaluate((t) => window.render(t), (f0 + f) / fps);
     // PNG for pixel art (no JPEG smearing before the nearest-neighbour upscale)
     const buf = scale !== 1 ? await page.screenshot({ type: 'png' }) : await page.screenshot({ type: 'jpeg', quality: 90, optimizeForSpeed: true });
     if (!ff.stdin.write(buf)) await once(ff.stdin, 'drain');

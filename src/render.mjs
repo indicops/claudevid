@@ -110,6 +110,7 @@ async function shot(html, file, w = W, h = H) {
 
 const scenes = spec.scenes;
 const style = spec.style || SHEET.style || 'slides';
+if (process.env.CLIP && !ANIM_STYLES.includes(style)) { console.error('1-second test needs an animated style (slides render fully in ~15 s).'); process.exit(1); }
 console.log(`voice: ${provider(spec)}   style: ${style}`);
 
 // 1. Voice-over for every scene (+ caption timings)
@@ -136,6 +137,10 @@ if (ANIM_STYLES.includes(style)) {
   credit = (await import(`./styles/${style}.mjs`)).default.credit || '';
   const timeline = voiced.map((v) => ({ start: v.start, dur: v.dur, chunks: v.caps.map((c) => ({ text: c.text, start: v.start + c.at,
     words: c.words?.map((x) => ({ w: x.w, start: v.start + x.at })) })) }));
+  if (/^scene:\d+$/.test(process.env.CLIP || '')) { // "scene:N" → the 1.5 s after the scene's panel lands
+    const k = Math.min(timeline.length - 1, Math.max(0, +process.env.CLIP.slice(6)));
+    process.env.CLIP = `${(timeline[k].start + Math.min(0.4, timeline[k].dur / 4)).toFixed(2)},1.5`;
+  }
   const vid = path.join(tmp, 'anim.mp4');
   await renderAnimated({ browser, styleName: style, spec, scenes, timeline, total: clock, fps: FPS, outVideo: vid, tmp, sheet: SHEET });
   if (process.env.PREVIEW) { await browser.close(); process.exit(0); }
@@ -144,6 +149,13 @@ if (ANIM_STYLES.includes(style)) {
   const cues = sfxCues(scenes, timeline, SHEET);
   const mixed = mixSfx(audio, cues, SHEET.sfx?.volume ?? 0.5, path.join(tmp, 'audio-sfx.wav'));
   if (cues.length) console.log(`  sfx: ${cues.length} cues`);
+  if (process.env.CLIP) { // 1-second test: mux the matching slice of audio and stop
+    const [c0, cd] = process.env.CLIP.split(',').map(Number);
+    const clip = path.join(out, 'clip.mp4');
+    ff(['-i', vid, '-ss', String(c0), '-t', String(cd), '-i', mixed, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', clip]);
+    await browser.close(); fs.rmSync(tmp, { recursive: true, force: true });
+    console.log(`✅ clip ${clip} (${c0}s → ${c0 + cd}s)`); process.exit(0);
+  }
   ff(['-i', vid, '-i', mixed, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', joined]);
 } else {
   // 2b. Slides: one still per caption chunk, slow zoom per scene
