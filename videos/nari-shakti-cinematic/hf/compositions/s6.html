@@ -1,0 +1,54 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    #root { position: absolute; inset: 0; color: #1d2160; font-family: PopD; }
+    #s6-cam { position: absolute; inset: 0; }
+    #s6-rail { position: absolute; left: 176px; top: 360px; width: 10px; height: 440px; background: #1d2160; transform-origin: 50% 0; }
+    .st { position: absolute; left: 158px; width: 46px; height: 46px; border-radius: 50%; border: 10px solid #1d2160; background: #efe8da; }
+    #s6-d1 { top: 352px; } #s6-d2 { top: 572px; } #s6-d3 { top: 792px; }
+    .name { position: absolute; left: 240px; font-weight: 800; font-size: 92px; line-height: 1.1; }
+    #s6-n1 { top: 318px; } #s6-n2 { top: 538px; }
+    #s6-stamp { position: absolute; left: 236px; top: 748px; padding: 4px 26px 0; border: 9px solid #e8306f; border-radius: 16px; color: #e8306f; font-weight: 800; font-size: 96px; mix-blend-mode: multiply; }
+    #s6-15 { position: absolute; left: 520px; top: 690px; font-family: 'League Gothic'; font-size: 260px; line-height: 0.86; color: #e8306f; }
+    #s6-15s { position: absolute; left: 690px; top: 830px; font-weight: 800; font-size: 64px; color: #1d2160; }
+    #s6-br { position: absolute; left: 520px; top: 942px; width: 360px; height: 34px; border: 9px solid #1d2160; border-top: none; transform-origin: 0 50%; }
+    #s6-ext { position: absolute; left: 880px; top: 968px; width: 200px; height: 0; border-top: 9px dashed #1d2160; transform-origin: 0 50%; }
+    #s6-more { position: absolute; left: 520px; top: 995px; font-weight: 600; font-size: 44px; }
+  </style>
+  <div id="root" data-composition-id="s6" data-width="1080" data-height="1920">
+    <div id="s6-cam">
+      <div id="s6-rail"></div>
+      <div id="s6-d1" class="st"></div><div id="s6-d2" class="st"></div><div id="s6-d3" class="st"></div>
+      <div id="s6-n1" class="name">जनगणना</div>
+      <div id="s6-n2" class="name">परिसीमन</div>
+      <div id="s6-stamp">लागू</div>
+      <div id="s6-15">15</div><div id="s6-15s">साल</div>
+      <div id="s6-br"></div><div id="s6-ext" data-layout-allow-overflow></div>
+      <div id="s6-more">संसद आगे बढ़ा सकती है</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // blur swap in
+    tl.fromTo('#s6-cam', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 0);
+    tl.fromTo('#s6-rail', { scaleY: 0 }, { scaleY: 1, duration: 0.8, ease: 'expo.out' }, 0.15);
+    tl.fromTo('#s6-d1', { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, 0.3);
+    // stations land on their words
+    tl.fromTo('#s6-n1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 1.1);
+    tl.fromTo('#s6-d2', { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, 2.5);
+    tl.fromTo('#s6-n2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 2.66);
+    tl.fromTo('#s6-d3', { scale: 0, backgroundColor: '#efe8da' }, { scale: 1, backgroundColor: '#e8306f', duration: 0.35, ease: 'back.out(1.6)' }, 3.6);
+    tl.fromTo('#s6-stamp', { opacity: 0, scale: 1.35, rotation: -8 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.32, ease: 'back.out(1.6)' }, 3.75);
+    // "पंद्रह" 5.05 — focus moves to the 15-year span
+    tl.fromTo('#s6-stamp', { color: '#e8306f', borderColor: '#e8306f' }, { immediateRender: false, color: '#1d2160', borderColor: '#1d2160', duration: 0.25 }, 4.9);
+    tl.fromTo('#s6-15', { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.32, ease: 'back.out(1.6)' }, 5.05);
+    tl.fromTo('#s6-15s', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 5.41);
+    tl.fromTo('#s6-br', { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'expo.out' }, 5.3);
+    // "आगे" 7.58 — the span may be extended
+    tl.fromTo('#s6-ext', { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: 'power2.inOut' }, 7.58);
+    tl.fromTo('#s6-more', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 7.58);
+    window.__timelines['s6'] = tl;
+  </script>
+</template>

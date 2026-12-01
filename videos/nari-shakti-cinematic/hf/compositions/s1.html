@@ -1,0 +1,55 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #1d2160; font-family: PopD; }
+    #s1-cam { position: absolute; inset: 0; transform-origin: 50% 40%; }
+    .num { position: absolute; left: 120px; width: 768px; text-align: center; font-family: 'League Gothic'; line-height: 0.86; }
+    #s1-27a, #s1-27b { top: 395px; font-size: 640px; }
+    #s1-27a { color: #1d2160; }
+    #s1-27b { color: #e8306f; left: 120px; top: 395px; }
+    #s1-27a { left: 126px; top: 391px; }
+    #s1-wait { position: absolute; left: 120px; width: 768px; top: 930px; text-align: center; font-weight: 800; font-size: 92px; line-height: 1.12; }
+    #s1-tag { position: absolute; left: 120px; top: 330px; font-weight: 800; font-size: 54px; color: #e8306f; }
+    .t { position: absolute; left: 120px; width: 768px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.12; }
+    #s1-t1 { top: 430px; font-size: 150px; }
+    #s1-t2 { top: 620px; font-size: 104px; white-space: nowrap; }
+    #s1-rule { position: absolute; left: 120px; top: 780px; width: 768px; height: 10px; background: #1d2160; transform-origin: 0 50%; }
+    .w { display: inline-block; }
+    #s1-shakti { color: #e8306f; }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1080" data-height="1920">
+    <div id="s1-cam">
+      <div id="s1-hook" class="clip" data-start="0" data-duration="6.2" data-track-index="0" data-layout-allow-overlap>
+        <div id="s1-27a" class="num">27</div>
+        <div id="s1-27b" class="num">27</div>
+        <div id="s1-wait">साल का इंतज़ार</div>
+      </div>
+      <div id="s1-title" class="clip" data-start="5.9" data-duration="3.095" data-track-index="1">
+        <div id="s1-tag">27 साल बाद —</div>
+        <div id="s1-t1" class="t"><span class="w" id="s1-nari">नारी</span> <span class="w" id="s1-shakti">शक्ति</span></div>
+        <div id="s1-t2" class="t"><span class="w" id="s1-vandan">वंदन</span> <span class="w" id="s1-adh">अधिनियम</span></div>
+        <div id="s1-rule"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set('#s1-cam', { scale: 1 }, 0);
+    // frame 0 is the hook: everything already printed; the pink plate settles its register slip
+    tl.fromTo('#s1-27b', { x: 10, y: -6 }, { x: 0, y: 0, duration: 0.5, ease: 'expo.out' }, 0);
+    // "ऐतिहासिक" (3.15): one punch-in
+    tl.fromTo('#s1-cam', { scale: 1 }, { scale: 1.06, duration: 0.4, ease: 'power2.out' }, 3.15);
+    // hook leaves before the title prints (exit shorter than entrance)
+    tl.fromTo('#s1-hook', { opacity: 1 }, { immediateRender: false, opacity: 0, duration: 0.25, ease: 'power3.in' }, 5.75);
+    tl.fromTo('#s1-cam', { scale: 1.06 }, { immediateRender: false, scale: 1, duration: 0.01 }, 6.0);
+    // title prints word by word on the spoken word (blur → sharp, no translate)
+    tl.fromTo('#s1-tag', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 5.95);
+    [['#s1-nari', 6.06], ['#s1-shakti', 6.41], ['#s1-vandan', 6.77], ['#s1-adh', 7.14]].forEach(([s, t]) =>
+      tl.fromTo(s, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, ease: 'power4.out' }, t));
+    tl.fromTo('#s1-rule', { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'expo.out' }, 7.3);
+    window.__timelines['s1'] = tl;
+  </script>
+</template>

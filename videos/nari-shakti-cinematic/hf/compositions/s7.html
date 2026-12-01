@@ -1,0 +1,50 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #1d2160; font-family: PopD; }
+    #s7-page { position: absolute; inset: 0; background: #efe8da; }
+    .num { position: absolute; left: 120px; width: 768px; top: 395px; text-align: center; font-family: 'League Gothic'; font-size: 520px; line-height: 0.86; }
+    #s7-a { color: #1d2160; }
+    #s7-b { color: #e8306f; left: 120px; top: 395px; }
+    #s7-a { left: 126px; top: 391px; }
+    #s7-line { position: absolute; left: 120px; width: 768px; top: 880px; text-align: center; font-weight: 800; font-size: 84px; line-height: 1.15; }
+    .w { display: inline-block; }
+    #s7-end { position: absolute; left: 120px; width: 768px; top: 420px; text-align: center; }
+    #s7-h { font-weight: 800; font-size: 96px; line-height: 1.1; }
+    #s7-q { margin-top: 40px; font-weight: 600; font-size: 54px; line-height: 1.3; }
+    #s7-sub { margin-top: 30px; display: inline-block; padding: 10px 30px 2px; border: 9px solid #e8306f; border-radius: 16px; color: #e8306f; font-weight: 800; font-size: 92px; }
+  </style>
+  <div id="root" data-composition-id="s7" data-width="1080" data-height="1920">
+    <div id="s7-page">
+      <div id="s7-106" class="clip" data-start="0" data-duration="4.95" data-track-index="0" data-layout-allow-overlap>
+        <div id="s7-a" class="num">106</div>
+        <div id="s7-b" class="num">106</div>
+        <div id="s7-line"><span class="w" id="s7-w1">वाँ</span> <span class="w" id="s7-w2">संविधान</span> <span class="w" id="s7-w3">संशोधन</span></div>
+      </div>
+      <div id="s7-end" class="clip" data-start="4.7" data-duration="3.226" data-track-index="1">
+        <div id="s7-h">@Indicopstube</div>
+        <div id="s7-q">ऐसी ही कहानियों के लिए</div>
+        <div id="s7-sub">सब्सक्राइब करें</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // iris from the लागू stamp (where the eye already is)
+    tl.fromTo('#s7-page', { clipPath: 'circle(0px at 400px 810px)' }, { clipPath: 'circle(1500px at 400px 810px)', duration: 0.4, ease: 'power3.in' }, 0);
+    // 106 prints: indigo plate, then the pink plate with its register slip
+    tl.fromTo('#s7-a', { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.32, ease: 'back.out(1.6)' }, 0.35);
+    tl.fromTo('#s7-b', { opacity: 0, x: 14, y: -8 }, { opacity: 1, x: 0, y: 0, duration: 0.45, ease: 'expo.out' }, 0.47);
+    [['#s7-w1', 1.2], ['#s7-w2', 2.11], ['#s7-w3', 3.62]].forEach(([s, t]) =>
+      tl.fromTo(s, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, ease: 'power4.out' }, t));
+    // "ऐसी" 4.77 — 106 lifts away, the end line holds to the last frame
+    tl.fromTo('#s7-106 > *', { y: 0, opacity: 1 }, { immediateRender: false, y: -70, opacity: 0, duration: 0.22, ease: 'power3.in' }, 4.7);
+    tl.fromTo('#s7-h', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 4.85);
+    tl.fromTo('#s7-q', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 5.1);
+    tl.fromTo('#s7-sub', { opacity: 0, scale: 1.3, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.32, ease: 'back.out(1.6)' }, 6.38);
+    window.__timelines['s7'] = tl;
+  </script>
+</template>

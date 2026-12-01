@@ -31,9 +31,25 @@ Project root is `videos/<slug>/hf` (`init` with `--skip-skills`; never install s
 - Real things from their source; no logos/likeness of real people or parties. Neutral, factual tone.
 - Telemetry stays off: run CLI commands with `HYPERFRAMES_NO_TELEMETRY=1`; don't send usage notes or feedback.
 
+Tools that already exist — use them:
+- `node src/hf-captions.mjs videos/<slug> [--dark "a-b,c-d"]` writes `compositions/captions.html` (3–4 word groups,
+  grey→ink per word, bottom edge y 1240) from timing.json.
+- Sound effects: copy `videos/nari-shakti-cinematic/hf/assets/sfx/*.wav` (filtered-noise whooshes + paper thuds, peaks −6 dB).
+  Only on visible actions (cuts, stamps); never synthesised tones.
+- Fonts: `videos/nari-shakti-cinematic/hf/assets/fonts/` (Poppins Devanagari + Latin 600/700/800); League Gothic is bundled.
+- Reference project: `videos/nari-shakti-cinematic/hf` (SPEC.md, REVIEW.md, 7 scenes, halftone wipe in compositions/fx.html).
+
+Lessons from the first film (each one was a real bug):
+- Any element tweened more than once: every LATER `fromTo` gets `immediateRender: false`, or its from-state shows at frame 0
+  (check warns `gsap_repeated_fromto_without_baseline` — treat it as an error). Hidden start states go in CSS, not `tl.set`.
+- Run the CLI through the skill launcher: `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs <cmd>` with
+  `HYPERFRAMES_NO_TELEMETRY=1`. Check with `--safe-zone reels` and `--safe-zone shorts` (TikTok's rail is narrower; not our target).
+- Pink-on-paper contrast must be ≥ 3:1 — compute it; giant display numbers need top ≥ ~395 px to clear the top safe edge.
+
 ## 4. Test 1 second before rendering 40
 Before any full render: `npx hyperframes check --json` (fix every error), then render or snapshot only the hardest
-second (`snapshot --at <t>` / a short range) and look at it. Fix, re-test. Only then render.
+second (`render --start A --end B --quality draft -o ../out/test.mp4`, ~5 s) and look at decoded frames. Then
+`snapshot --review` (beats, every seam, phone width) and write `REVIEW.md` with P0/P1/P2 lines; fix every P0. Only then render.
 
 ## 5. Render into the normal pipeline
 `node src/render.mjs videos/<slug>` (it calls `src/hf-finish.mjs`: check → render delivery → −14 LUFS →

@@ -1,0 +1,72 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2713; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #1d2160; font-family: PopD; }
+    #s2-cam { position: absolute; inset: 0; }
+    #s2-rail { position: absolute; left: 170px; top: 330px; width: 10px; height: 600px; background: #1d2160; transform-origin: 50% 0; }
+    .tick { position: absolute; left: 152px; width: 46px; height: 46px; border-radius: 50%; border: 10px solid #1d2160; background: #efe8da; }
+    #s2-t1 { top: 390px; } #s2-t2 { top: 640px; }
+    .yr { position: absolute; left: 230px; font-family: 'League Gothic'; font-size: 170px; line-height: 0.86; color: #1d2160; }
+    #s2-y1 { top: 350px; opacity: 0; } #s2-y2 { top: 600px; opacity: 0; }
+    .sub { position: absolute; left: 236px; font-weight: 600; font-size: 46px; line-height: 1.2; }
+    #s2-s1 { top: 505px; } #s2-s2 { top: 755px; }
+    #s2-bill { opacity: 0; position: absolute; left: 640px; top: 300px; width: 220px; height: 290px; background: #efe8da; border: 8px solid #1d2160; border-radius: 6px; }
+    #s2-bill i { position: absolute; left: 24px; height: 12px; background: #1d2160; border-radius: 2px; }
+    #s2-bill .seal { position: absolute; right: 22px; bottom: 22px; width: 58px; height: 58px; border-radius: 50%; border: 8px solid #e8306f; }
+    #s2-gate { position: absolute; left: 120px; top: 960px; width: 768px; height: 110px; }
+    #s2-gate .bar { position: absolute; left: 0; width: 768px; height: 16px; background: #1d2160; transform-origin: 0 50%; }
+    #s2-gate .b1 { top: 0; } #s2-gate .b2 { top: 44px; }
+    #s2-gate .lab { position: absolute; left: 0; top: 66px; font-weight: 800; font-size: 46px; }
+    #s2-lock { position: absolute; left: 352px; top: -34px; width: 64px; height: 60px; background: #1d2160; border-radius: 8px; }
+    #s2-lock::before { content: ''; position: absolute; left: 12px; top: -30px; width: 40px; height: 40px; border: 9px solid #1d2160; border-bottom: none; border-radius: 22px 22px 0 0; }
+    #s2-stamp { position: absolute; left: 606px; top: 790px; padding: 8px 22px 2px; border: 9px solid #e8306f; border-radius: 16px; color: #e8306f; font-weight: 800; font-size: 80px; mix-blend-mode: multiply; }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1080" data-height="1920">
+    <div id="s2-cam">
+      <div id="s2-rail"></div>
+      <div id="s2-t1" class="tick"></div><div id="s2-t2" class="tick"></div>
+      <div id="s2-y1" class="yr">1996</div>
+      <div id="s2-s1" class="sub">पहली बार संसद में</div>
+      <div id="s2-y2" class="yr">2010</div>
+      <div id="s2-s2" class="sub">राज्यसभा ✓ पास</div>
+      <div id="s2-gate">
+        <div class="bar b1"></div><div class="bar b2"></div><div id="s2-lock"></div>
+        <div class="lab">लोकसभा</div>
+      </div>
+      <div id="s2-bill"><i style="top:30px;width:150px"></i><i style="top:62px;width:120px"></i><i style="top:94px;width:160px"></i><i style="top:126px;width:100px"></i><i style="top:158px;width:140px"></i><div class="seal"></div></div>
+      <div id="s2-stamp">अटका</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const P = '#e8306f', I = '#1d2160';
+    tl.fromTo('#s2-rail', { scaleY: 0 }, { scaleY: 1, duration: 0.8, ease: 'expo.out' }, 0.1);
+    tl.fromTo(['#s2-t1', '#s2-t2'], { scale: 0 }, { scale: 1, duration: 0.45, ease: 'back.out(1.6)', stagger: 0.08 }, 0.35);
+    tl.fromTo('#s2-bill', { y: -160, opacity: 0, rotation: -6 }, { y: 80, opacity: 1, rotation: 0, duration: 0.7, ease: 'expo.out' }, 0.45);
+    // "छियानवे" 2.72 — 1996 prints in pink (the one focus)
+    tl.fromTo('#s2-y1', { opacity: 0, filter: 'blur(8px)', color: P }, { opacity: 1, filter: 'blur(0px)', color: P, duration: 0.18, ease: 'power4.out' }, 2.72);
+    tl.fromTo('#s2-t1', { backgroundColor: '#efe8da' }, { backgroundColor: P, duration: 0.15 }, 2.72);
+    tl.fromTo('#s2-s1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 3.36);
+    // "दस" 5.36 — the bill travels to 2010; focus moves
+    tl.fromTo('#s2-bill', { y: 80 }, { immediateRender: false, y: 330, duration: 0.8, ease: 'power2.inOut' }, 5.0);
+    tl.fromTo('#s2-y1', { color: P }, { immediateRender: false, color: I, duration: 0.2 }, 5.3);
+    tl.fromTo('#s2-y2', { opacity: 0, filter: 'blur(8px)', color: P }, { opacity: 1, filter: 'blur(0px)', color: P, duration: 0.18, ease: 'power4.out' }, 5.36);
+    tl.fromTo('#s2-t2', { backgroundColor: '#efe8da' }, { backgroundColor: P, duration: 0.15 }, 5.36);
+    tl.fromTo('#s2-s2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 5.86);
+    // "लोकसभा" 8.05 — the gate is drawn
+    tl.fromTo('#s2-y2', { color: P }, { immediateRender: false, color: I, duration: 0.2 }, 7.9);
+    tl.fromTo('#s2-gate .bar', { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: 'expo.out', stagger: 0.08 }, 8.0);
+    tl.fromTo('#s2-lock', { scale: 0, y: 20 }, { scale: 1, y: 0, duration: 0.35, ease: 'back.out(1.6)' }, 8.3);
+    tl.fromTo('#s2-gate .lab', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 8.05);
+    // the bill runs into the gate (accelerating), shakes, "अटक" 9.16 — stamped
+    tl.fromTo('#s2-bill', { y: 330 }, { immediateRender: false, y: 360, duration: 0.45, ease: 'power3.in' }, 8.62);
+    [0, -14, 12, -8, 6, 0].reduce((from, to, k) => { if (k) tl.fromTo('#s2-bill', { x: from }, { immediateRender: false, x: to, duration: 0.06, ease: 'none' }, 9.07 + (k - 1) * 0.06); return to; });
+    tl.fromTo('#s2-stamp', { opacity: 0, scale: 1.35, rotation: -8 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.32, ease: 'back.out(1.6)' }, 9.16);
+    // whip out (vertical, accelerating, with blur) into S3
+    tl.fromTo('#s2-cam', { y: 0, filter: 'blur(0px)' }, { y: -520, filter: 'blur(18px)', duration: 0.3, ease: 'power3.in' }, 10.17);
+    window.__timelines['s2'] = tl;
+  </script>
+</template>

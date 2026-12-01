@@ -7,3 +7,6 @@ assets/tts-cache/
 assets/reference/
 studio/web/node_modules/
 studio/web/dist/
+videos/*/hf/.hyperframes/
+videos/*/hf/renders/
+videos/*/hf/node_modules/

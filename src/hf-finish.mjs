@@ -14,14 +14,18 @@ if (!fs.existsSync(path.join(hf, 'index.html'))) { console.error('No HyperFrames
 fs.mkdirSync(out, { recursive: true });
 const spec = JSON.parse(fs.readFileSync(path.join(dir, 'script.json'), 'utf8'));
 const env = { ...process.env, HYPERFRAMES_NO_TELEMETRY: '1', HYPERFRAMES_NO_UPDATE_CHECK: '1' };
-const cli = ['-y', `hyperframes@${process.env.HF_CLI_VERSION || 'latest'}`];
+// Prefer the installed skill's launcher (pins a safe CLI release); fall back to npx.
+const LAUNCHER = path.join(process.env.HOME || '', '.claude/skills/hyperframes/scripts/plugin-cli.mjs');
+const useLauncher = fs.existsSync(LAUNCHER);
+const cli = useLauncher ? [LAUNCHER] : ['-y', `hyperframes@${process.env.HF_CLI_VERSION || 'latest'}`];
+const bin = useLauncher ? process.execPath : 'npx';
 const raw = path.join(out, 'hf-render.mp4');
 
 console.log('checking composition…');
-try { execFileSync('npx', [...cli, 'check', '--json'], { cwd: hf, env, stdio: ['ignore', 'pipe', 'pipe'] }); }
+try { execFileSync(bin, [...cli, 'check', '--json', '--safe-zone', 'reels'], { cwd: hf, env, stdio: ['ignore', 'pipe', 'pipe'] }); }
 catch (e) { console.log('check reported issues (continuing):', (e.stdout || '').toString().slice(0, 400)); }
 console.log(`rendering (${q})…`);
-execFileSync('npx', [...cli, 'render', '--quality', q, '-o', raw], { cwd: hf, env, stdio: 'inherit' });
+execFileSync(bin, [...cli, 'render', '--quality', q, '-o', raw], { cwd: hf, env, stdio: 'inherit' });
 
 const final = path.join(out, 'final.mp4');
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', final]);

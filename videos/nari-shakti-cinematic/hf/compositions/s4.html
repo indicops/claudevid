@@ -1,0 +1,60 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; font-family: PopD; color: #efe8da; }
+    #s4-ground { position: absolute; inset: 0; background: #1d2160; }
+    .lab { position: absolute; left: 120px; font-weight: 800; font-size: 56px; }
+    #s4-l1 { top: 300px; } #s4-l2 { top: 840px; }
+    .big { position: absolute; font-family: 'League Gothic'; line-height: 0.86; }
+    #s4-for { left: 120px; top: 380px; font-size: 330px; color: #e8306f; }
+    #s4-colon { left: 590px; top: 420px; font-size: 220px; color: #efe8da; opacity: 0.5; }
+    #s4-against { left: 690px; top: 380px; font-size: 330px; color: #efe8da; }
+    .cap2 { position: absolute; top: 676px; font-weight: 600; font-size: 40px; opacity: 0.8; }
+    #s4-c1 { left: 120px; } #s4-c2 { left: 690px; }
+    .track { position: absolute; left: 120px; width: 768px; height: 22px; background: rgba(239, 232, 218, 0.18); }
+    #s4-tr1 { top: 750px; }
+    #s4-f1 { position: absolute; left: 120px; top: 750px; width: 764px; height: 22px; background: #e8306f; transform-origin: 0 50%; }
+    #s4-f2 { position: absolute; left: 120px; top: 784px; width: 3px; height: 22px; background: #efe8da; }
+    #s4-rs { position: absolute; left: 120px; top: 915px; font-family: 'League Gothic'; font-size: 150px; line-height: 0.86; }
+    #s4-stamp { position: absolute; left: 516px; top: 935px; padding: 6px 20px 0; border: 8px solid #e8306f; border-radius: 14px; color: #e8306f; font-weight: 800; font-size: 56px; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1080" data-height="1920">
+    <div id="s4-ground"></div>
+    <div id="s4-l1" class="lab">लोकसभा · 20 सितंबर</div>
+    <div id="s4-for" class="big">0</div>
+    <div id="s4-colon" class="big">:</div>
+    <div id="s4-against" class="big">2</div>
+    <div id="s4-c1" class="cap2">पक्ष में</div>
+    <div id="s4-c2" class="cap2">विरोध में</div>
+    <div id="s4-tr1" class="track"></div><div id="s4-f1"></div><div id="s4-f2"></div>
+    <div id="s4-l2" class="lab">राज्यसभा · अगले दिन</div>
+    <div id="s4-rs">214 : 0</div>
+    <div id="s4-stamp">सर्वसम्मति</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // colour flood: the ground turns indigo (the inks swap)
+    tl.fromTo('#s4-ground', { opacity: 0.35 }, { opacity: 1, duration: 0.22, ease: 'power2.out' }, 0);
+    tl.fromTo('#s4-l1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 0.08);
+    tl.fromTo(['#s4-for', '#s4-colon', '#s4-tr1'], { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.15);
+    // "चार सौ चौवन" 1.38 — the count rolls up with its bar
+    const n = { v: 0 };
+    tl.set(n, { v: 0 }, 0); const el = document.querySelector('#s4-for');
+    tl.fromTo(n, { v: 0 }, { v: 454, duration: 1.1, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(n.v); } }, 1.38);
+    tl.fromTo('#s4-f1', { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: 'power2.out' }, 1.38);
+    tl.fromTo('#s4-c1', { opacity: 0 }, { opacity: 0.8, duration: 0.2 }, 2.3);
+    // "दो" 3.53 — the 2 lands as a sliver
+    tl.fromTo('#s4-against', { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.6)' }, 3.53);
+    tl.fromTo(['#s4-f2', '#s4-c2'], { opacity: 0 }, { opacity: 1, duration: 0.2 }, 3.6);
+    // "राज्यसभा" 5.72 — second chamber prints; focus leaves the 454
+    tl.fromTo('#s4-for', { color: '#e8306f' }, { immediateRender: false, color: '#efe8da', duration: 0.25 }, 5.6);
+    tl.fromTo('#s4-l2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 5.72);
+    tl.fromTo('#s4-rs', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power4.out' }, 6.1);
+    // "सर्वसम्मति" 6.93 — stamped
+    tl.fromTo('#s4-stamp', { opacity: 0, scale: 1.35, rotation: -8 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.32, ease: 'back.out(1.6)' }, 6.93);
+    window.__timelines['s4'] = tl;
+  </script>
+</template>
