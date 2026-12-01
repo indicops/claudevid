@@ -175,16 +175,18 @@ function pageHtml(style, spec, scenes, timeline, sheet = {}) {
     p.drift.forEach((x, k) => x.style.transform = 'translate(' + Math.sin(t * .6 + k * 2) * 34 + 'px,' + Math.cos(t * .5 + k * 2) * 26 + 'px)');
     p.scroll.forEach((x) => { const v = step(local * 40 % 80 / 80) * 80; x.style.backgroundPosition = v + 'px ' + v + 'px'; });
     p.draws.forEach((g) => { const a = outC((local - g.d) / (CFG.drawDur || 1.2)); g.shapes.forEach((sh) => sh.style.strokeDashoffset = 1 - a); });
-    fx(p.cap, appear(local, .2, .4), CFG.capBase);
-    if (p.stat) fx(p.stat, appear(local, .6, .45), CFG.soft ? '' : 'rotate(' + Math.sin(t * 2) * 2 + 'deg)');
+    // Frame 0 is the thumbnail + hook: the first scene's title/number are fully on screen from t=0.
+    const L = i === 0 ? Math.max(local, 1.2) : local;
+    fx(p.cap, appear(L, .2, .4), CFG.capBase);
+    if (p.stat) fx(p.stat, appear(L, .6, .45), CFG.soft ? '' : 'rotate(' + Math.sin(t * 2) * 2 + 'deg)');
     if (p.meter) {
       fx(p.meter, appear(local, .5, .4));
       const a = outC((local - 1.0) / 1.2), from = +p.meter.dataset.from, to = +p.meter.dataset.to;
       p.meter.querySelector('i').style.width = step((from + (to - from) * a) / 100 * (CFG.steps ? 20 : 1)) / (CFG.steps ? 20 : 1) * 100 + '%';
     }
-    if (p.sfx) fx(p.sfx, appear(local, .45, .4) * (CFG.soft ? 1 : 1 + .04 * Math.sin(t * 9)), 'rotate(' + ((CFG.sfxRot ?? 10) + Math.sin(t * 5) * (CFG.sfxWob ?? 4)) + 'deg)');
+    if (p.sfx) fx(p.sfx, appear(L, .45, .4) * (CFG.soft ? 1 : 1 + .04 * Math.sin(t * 9)), 'rotate(' + ((CFG.sfxRot ?? 10) + Math.sin(t * 5) * (CFG.sfxWob ?? 4)) + 'deg)');
     p.chars.forEach((c, k) => {
-      const a = appear(local, .25 + .12 * k, CFG.soft ? .8 : .45);
+      const a = appear(L, .25 + .12 * k, CFG.soft ? .8 : .45);
       let bob = Math.sin(t * 3.2 + k * 1.7) * (CFG.bob ?? 14); if (CFG.steps) bob = Math.round(bob / 7) * 7;
       if (CFG.soft) { c.style.opacity = Math.min(1, a); c.style.transform = 'translateY(' + ((1 - a) * 50 + bob) + 'px)'; }
       else c.style.transform = 'translateY(' + ((1 - Math.min(a, 1)) * 340 + bob) + 'px) rotate(' + (CFG.steps ? 0 : Math.sin(t * 2.4 + k) * 4) + 'deg)';

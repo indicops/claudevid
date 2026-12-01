@@ -15,7 +15,7 @@ const VIDEOS = path.join(ROOT, 'videos');
 const DIST = path.join(ROOT, 'studio', 'web', 'dist');
 const SETTINGS = path.join(ROOT, 'studio', 'settings.json');
 const PORT = +(process.env.STUDIO_PORT || 8440);
-const STYLES = ['comic', 'gold', 'brick', 'flat', 'pixel', 'techui', 'slides'];
+const STYLES = ['comic', 'gold', 'brick', 'flat', 'pixel', 'techui', 'cinematic', 'slides'];
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 const app = express();

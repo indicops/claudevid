@@ -39,6 +39,7 @@ export const STYLE_INFO: Record<string, { name: string; blurb: string; best: str
   flat: { name: 'Flat vector', blurb: 'Pastel cards, floating shapes, clean infographic type.', best: 'Processes, numbers, how-it-works', visual: 'characters' },
   pixel: { name: 'Pixel art', blurb: 'True pixel art, RPG dialog box, game framing.', best: 'Votes, contests, “boss battles”', visual: 'characters' },
   techui: { name: 'Tech dashboard', blurb: 'Dark grid, warm glow, STEP pills, glowing icon tiles.', best: 'Tools, workflows, step-by-step', visual: 'icons' },
+  cinematic: { name: 'Cinematic (HyperFrames)', blurb: 'Bespoke motion design per video — Claude composes it with the HyperFrames skills.', best: 'Flagship videos, launches, big stories', visual: 'icons' },
   slides: { name: 'Simple slides', blurb: 'Plain gradient slides with zoom. Fastest render.', best: 'Quick drafts', visual: 'characters' },
 };
 
