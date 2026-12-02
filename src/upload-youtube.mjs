@@ -28,7 +28,7 @@ const tokenFile = '.tokens/youtube.json';
 async function login() {
   if (fs.existsSync(tokenFile)) { auth.setCredentials(JSON.parse(fs.readFileSync(tokenFile, 'utf8'))); return; }
   const url = auth.generateAuthUrl({ access_type: 'offline', prompt: 'consent',
-    scope: ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube'] });
+    scope: ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube', 'https://www.googleapis.com/auth/yt-analytics.readonly'] });
   const code = await new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
       const c = new URL(req.url, REDIRECT).searchParams.get('code');
