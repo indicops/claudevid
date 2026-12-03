@@ -11,7 +11,7 @@ run `npx hyperframes skills update` in this folder themselves, and stop.
 
 ## 1. Script first (channel rules)
 Write `videos/<slug>/script.json` exactly as the make-video skill says (story arc, verified facts, numbers as words,
-female voice, AI disclosure in the description), with `"style": "cinematic"`. Scenes need `headline` + `narration`;
+the voice from .env, under 45 s with a hook-first scene 1, AI disclosure in the description), with `"style": "cinematic"`. Scenes need `headline` + `narration`;
 add `visual` (one sentence: what the shot shows and how it moves) instead of characters/icons.
 
 ## 2. Voice + timings

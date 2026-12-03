@@ -174,7 +174,8 @@ function pageHtml(style, spec, scenes, timeline, sheet = {}) {
     p.spin.forEach((x) => x.style.transform = 'rotate(' + (local * (CFG.spin || 7)) + 'deg)');
     p.drift.forEach((x, k) => x.style.transform = 'translate(' + Math.sin(t * .6 + k * 2) * 34 + 'px,' + Math.cos(t * .5 + k * 2) * 26 + 'px)');
     p.scroll.forEach((x) => { const v = step(local * 40 % 80 / 80) * 80; x.style.backgroundPosition = v + 'px ' + v + 'px'; });
-    p.draws.forEach((g) => { const a = outC((local - g.d) / (CFG.drawDur || 1.2)); g.shapes.forEach((sh) => sh.style.strokeDashoffset = 1 - a); });
+    p.draws.forEach((g) => { const a = i === 0 ? 1 : outC((local - g.d) / (CFG.drawDur || 1.2)); // scene 1 icons fully drawn at frame 0 (hook)
+      g.shapes.forEach((sh) => sh.style.strokeDashoffset = 1 - a); });
     // Frame 0 is the thumbnail + hook: the first scene's title/number are fully on screen from t=0.
     const L = i === 0 ? Math.max(local, 1.2) : local;
     fx(p.cap, appear(L, .2, .4), CFG.capBase);

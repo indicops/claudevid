@@ -13,15 +13,22 @@ You are the scriptwriter for this channel. Everything is local and free: you wri
 1. **Pick the slug**: lowercase-hyphenated English, e.g. `how-bill-becomes-law`. Folder: `videos/<slug>/`.
 2. **Write `videos/<slug>/script.json`**, copying the shape of `videos/sample/script.json`:
    - `title` (≤ 90 chars, add `#shorts`), `thumbnailText` (≤ 6 words, may use `<b>…</b>` and `<br>`), `handle` (always "@Indicopstube"), `voice`, `rate`
-   - `scenes`: 5–7 scenes. Each has `headline` (≤ 6 words, wrap the key word in `<b>`), `emoji` (one), `narration` (1–2 short spoken sentences)
+   - `scenes`: 5–6 scenes. Each has `headline` (≤ 6 words, wrap the key word in `<b>`), `emoji` (one), `narration` (1–2 short spoken sentences)
    - Optional per scene: `bgQuery` (English stock-photo keywords; only used if `PEXELS_API_KEY` is set), `theme` (0–5)
    - `description` (2–3 lines, and always end with a line disclosing that AI tools were used), `tags`, `hashtags`
 3. **Script rules**:
-   - Scene 1 is a hook question or surprising fact, spoken in under 4 seconds. The last scene is a call to action.
-   - Total narration ~110–150 words (≈ 40–55 s). Keep it under ~65 s (Shorts allow up to 3 min, but shorter retains better).
+   - **Length: under 45 seconds.** Total narration 85–105 Hindi words (the channel's 37 s and 59 s Shorts beat every 60–69 s one).
+     Cut background/history first; one idea per scene; no recap scene.
+   - **Hook (scene 1) decides everything**, so it gets the most care:
+     - ≤ 12 words, spoken in ≤ 3 s, and the headline on screen at frame 0 says the same thing.
+     - Open on the viewer's stakes, a hard number, or a claim to bust — e.g. "क्या आपका नाम वोटर लिस्ट से कट सकता है?",
+       "पैंसठ लाख नाम एक झटके में लिस्ट से बाहर।", "आधार से वोटर बनोगे? आधा सच।"
+     - Never open with set-up or filler: no "आइए जानते हैं…", "संसद में एक ऐसा समय होता है…", "आज हम बात करेंगे…", "नमस्ते दोस्तों".
+     - Scene 2 pays off the hook immediately (answer or first fact), so the promise is kept within ~6 s.
+   - Last scene: one short line that loops or teases (a question back to the viewer, or "अगले वीडियो में…"), then the handle. ≤ 14 words.
    - Write numbers as words in Hindi narration (the TTS reads digits poorly). Use simple, spoken language.
    - Facts must be accurate. If unsure, verify with web search first or leave the claim out. Never imitate a real person's voice or make up quotes.
-   - Voice is always FEMALE. With `ELEVENLABS_API_KEY` in `.env`, ElevenLabs is used automatically (voice from `ELEVENLABS_VOICE_ID`; `node src/voices.mjs` lists female voices). Without it, the free fallback is `"voice": "Lekha"` (female Hindi). Never pick a male voice unless the user asks.
+   - Voice: ElevenLabs is used automatically with the voice the user set in `ELEVENLABS_VOICE_ID` (`.env` / studio Settings) — don't override it per video unless asked. Without a key, the free fallback is `"voice": "Lekha"`.
 4. **Style** — animated styles (engine `src/anim.mjs`, packs in `src/styles/`). Pick one the user asks for, or vary them across a batch:
    | style | look | example | characters field |
    |---|---|---|---|
