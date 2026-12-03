@@ -216,7 +216,7 @@ export default function Workspace({ slug }: { slug: string }) {
           <Tabs className="bg-white px-5 dark:bg-slate-900" value={tab} onChange={setTab} tabs={[{ id: 'scene', label: `Scene ${sel + 1}`, icon: LayoutPanelTop }, { id: 'details', label: 'Video details', icon: FileText }, { id: 'json', label: 'JSON', icon: FileJson }]} />
           <div className="scroll-thin h-[calc(100%-45px)] overflow-y-auto p-6">
             <div className="mx-auto max-w-3xl">
-              {tab === 'scene' && scenes[sel] && <SceneEditor key={sel} scene={scenes[sel]} index={sel} style={s.style || 'slides'} onChange={(sc) => updateScene(sel, sc)} />}
+              {tab === 'scene' && scenes[sel] && <SceneEditor key={sel} slug={slug} scene={scenes[sel]} index={sel} style={s.style || 'slides'} onChange={(sc) => updateScene(sel, sc)} />}
               {tab === 'details' && <DetailsForm s={s} set={update} sheets={sheets} />}
               {tab === 'json' && <JsonEditor s={s} onApply={(x) => { setS(x); setDirty(true); }} />}
             </div>

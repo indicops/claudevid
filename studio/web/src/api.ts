@@ -3,7 +3,12 @@ export type Scene = {
   characters?: string[]; icons?: string[]; emoji?: string;
   sfx?: string; stat?: { big: string; label?: string }; meter?: { label: string; from?: number; value: number };
   bg?: 'parliament'; theme?: number;
+  media?: { src: string; kind: 'image' | 'video'; layout?: 'card' | 'full'; start?: number; zoom?: boolean };
+  overlays?: Overlay[];
 };
+export type Overlay = { text: string; x: number; y: number; size?: number; look?: 'pill' | 'plain' | 'marker' | 'box' | 'sticker';
+  color?: string; bg?: string; at?: number; dur?: number; anim?: 'pop' | 'fade' | 'slide' | 'type' | 'none' };
+export type MediaFile = { src: string; name: string; kind: 'image' | 'video'; size: number; url: string; duration?: number; poster?: string };
 export type Script = {
   style?: string; series?: string; handle?: string; voice?: string; rate?: number; styleSheet?: string | object;
   title: string; thumbnailText?: string; scenes: Scene[]; description?: string; tags?: string[]; hashtags?: string[];

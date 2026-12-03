@@ -143,11 +143,36 @@ function validateScript(s) {
   s.scenes.forEach((sc, i) => { if (!sc.narration?.trim()) throw Object.assign(new Error(`Scene ${i + 1} has no narration`), { status: 400 });
     if (!sc.headline?.trim()) throw Object.assign(new Error(`Scene ${i + 1} has no headline`), { status: 400 }); });
   if (s.style && !STYLES.includes(s.style)) throw Object.assign(new Error('Unknown style'), { status: 400 });
+  s.scenes.forEach(validateSceneExtras);
   if (s.musicWorld != null && !MUSIC_WORLDS.includes(s.musicWorld)) throw Object.assign(new Error('Unknown music world'), { status: 400 });
   if (s.music != null && typeof s.music !== 'boolean') throw Object.assign(new Error('music must be true/false (track paths are set by hand in script.json)'), { status: 400 });
   if (s.musicScore != null && (typeof s.musicScore !== 'string' || s.musicScore.length > 20000)) throw Object.assign(new Error('musicScore must be ABC text'), { status: 400 });
 }
 const MUSIC_WORLDS = ['funk', 'pulse', 'toybox', 'lofi', 'chip', 'techno', 'cinema'];
+const bad = (m) => Object.assign(new Error(m), { status: 400 });
+const LOOKS = ['pill', 'plain', 'marker', 'box', 'sticker'], ANIMS = ['pop', 'fade', 'slide', 'type', 'none'];
+function validateSceneExtras(sc, i) {
+  if (sc.media != null) {
+    const m = sc.media;
+    if (typeof m !== 'object' || !MEDIA_SRC.test(m.src || '')) throw bad(`Scene ${i + 1}: media must be a file uploaded to this video`);
+    if (!['image', 'video'].includes(m.kind)) throw bad(`Scene ${i + 1}: media kind must be image or video`);
+    if (m.layout != null && !['card', 'full'].includes(m.layout)) throw bad(`Scene ${i + 1}: media layout must be card or full`);
+    if (m.start != null && !(m.start >= 0 && m.start < 36000)) throw bad(`Scene ${i + 1}: video start must be ≥ 0`);
+  }
+  if (sc.overlays != null) {
+    if (!Array.isArray(sc.overlays) || sc.overlays.length > 8) throw bad(`Scene ${i + 1}: up to 8 text overlays`);
+    sc.overlays.forEach((o, k) => {
+      const where = `Scene ${i + 1}, text ${k + 1}`;
+      if (typeof o?.text !== 'string' || !o.text.trim() || o.text.length > 160) throw bad(`${where}: text is empty or longer than 160 characters`);
+      for (const key of ['x', 'y']) if (!(o[key] >= 0 && o[key] <= 100)) throw bad(`${where}: ${key} must be 0–100`);
+      if (o.size != null && !(o.size >= 20 && o.size <= 220)) throw bad(`${where}: size must be 20–220`);
+      if (o.look != null && !LOOKS.includes(o.look)) throw bad(`${where}: unknown look`);
+      if (o.anim != null && !ANIMS.includes(o.anim)) throw bad(`${where}: unknown animation`);
+      for (const key of ['color', 'bg']) if (o[key] != null && !/^#[0-9a-fA-F]{3,8}$/.test(o[key])) throw bad(`${where}: ${key} must be a hex colour`);
+      for (const key of ['at', 'dur']) if (o[key] != null && !(o[key] >= 0 && o[key] <= 600)) throw bad(`${where}: ${key} must be seconds`);
+    });
+  }
+}
 app.put('/api/videos/:slug', wrap((req, res) => {
   const d = vdir(req.params.slug); if (!fs.existsSync(path.join(d, 'script.json'))) return res.status(404).json({ error: 'Not found' });
   validateScript(req.body); writeJSON(path.join(d, 'script.json'), req.body); res.json(summary(req.params.slug));
@@ -249,6 +274,88 @@ app.get('/api/events', (req, res) => { // Server-Sent Events: every job update
 });
 
 // ---- API: AI script generation via Claude Code CLI (uses the user's Claude plan, no API key) ----
+// ---- API: per-video media library (images / videos placed in scenes) ----
+const MEDIA_SRC = /^media\/[A-Za-z0-9][\w.-]{0,120}\.(jpe?g|png|webp|gif|mp4|mov|m4v|webm)$/;
+const MEDIA_KIND = { jpg: 'image', jpeg: 'image', png: 'image', webp: 'image', gif: 'image', mp4: 'video', mov: 'video', m4v: 'video', webm: 'video' };
+// Magic bytes, so a renamed file can't slip through as an image/video.
+function sniff(buf) {
+  const h = buf.subarray(0, 16), hex = h.toString('hex'), asc = h.toString('latin1');
+  if (hex.startsWith('ffd8ff')) return 'jpg';
+  if (hex.startsWith('89504e470d0a1a0a')) return 'png';
+  if (asc.startsWith('GIF8')) return 'gif';
+  if (asc.startsWith('RIFF') && asc.slice(8, 12) === 'WEBP') return 'webp';
+  if (hex.startsWith('1a45dfa3')) return 'webm';
+  if (asc.slice(4, 8) === 'ftyp') return /qt/.test(asc.slice(8, 12)) ? 'mov' : 'mp4';
+  return null;
+}
+function mediaInfo(d, file) {
+  const ext = file.split('.').pop().toLowerCase(), kind = MEDIA_KIND[ext], f = path.join(d, 'media', file);
+  const info = { src: `media/${file}`, name: file, kind, size: fs.statSync(f).size, url: `/media/${path.basename(d)}/media/${encodeURIComponent(file)}` };
+  if (kind === 'video') {
+    try { info.duration = +(+execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString()).toFixed(2); } catch {}
+    const poster = path.join(d, 'media', '.thumbs', file + '.jpg');
+    if (!fs.existsSync(poster)) { fs.mkdirSync(path.dirname(poster), { recursive: true });
+      try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '0.3', '-i', f, '-frames:v', '1', '-vf', 'scale=360:-2', poster]); } catch {} }
+    if (fs.existsSync(poster)) info.poster = `/media/${path.basename(d)}/media/.thumbs/${encodeURIComponent(file)}.jpg`;
+  }
+  return info;
+}
+app.get('/api/videos/:slug/media', wrap((req, res) => {
+  const d = vdir(req.params.slug), m = path.join(d, 'media');
+  const files = fs.existsSync(m) ? fs.readdirSync(m).filter((f) => MEDIA_SRC.test('media/' + f)) : [];
+  res.json(files.map((f) => mediaInfo(d, f)).sort((a, b) => a.name.localeCompare(b.name)));
+}));
+app.post('/api/videos/:slug/media', express.raw({ type: () => true, limit: '400mb' }), wrap((req, res) => {
+  const d = vdir(req.params.slug); if (!fs.existsSync(path.join(d, 'script.json'))) return res.status(404).json({ error: 'Not found' });
+  const buf = req.body; if (!Buffer.isBuffer(buf) || buf.length < 32) return res.status(400).json({ error: 'Empty file' });
+  const real = sniff(buf); if (!real) return res.status(415).json({ error: 'Only JPG, PNG, WEBP, GIF, MP4, MOV and WEBM files can be added' });
+  const raw = decodeURIComponent(String(req.headers['x-filename'] || 'upload')).split(/[\\/]/).pop();
+  const base = raw.replace(/\.[^.]*$/, '').normalize('NFKD').replace(/[^\w-]+/g, '-').replace(/^[-_]+|-+$/g, '').slice(0, 60) || 'file';
+  const ext = real === 'jpg' ? 'jpg' : real;
+  fs.mkdirSync(path.join(d, 'media'), { recursive: true });
+  let name = `${base}.${ext}`, k = 2; while (fs.existsSync(path.join(d, 'media', name))) name = `${base}-${k++}.${ext}`;
+  fs.writeFileSync(path.join(d, 'media', name), buf);
+  res.json(mediaInfo(d, name));
+}));
+
+// ---- API: AI text overlays for one scene (Claude, no tools, ~10–30 s) ----
+function askClaude(prompt, timeoutMs = 120000) {
+  return new Promise((resolve, reject) => {
+    const env = { ...process.env }; for (const k of Object.keys(env)) if (/^(CLAUDE|ANTHROPIC_)/.test(k)) delete env[k];
+    const p = spawn('claude', ['-p', prompt, '--output-format', 'json', '--allowedTools', ''], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '', err = ''; const timer = setTimeout(() => p.kill('SIGTERM'), timeoutMs);
+    p.stdout.on('data', (x) => (out += x)); p.stderr.on('data', (x) => (err += x));
+    p.on('close', (code) => { clearTimeout(timer);
+      let r = null; try { r = JSON.parse(out); } catch {}
+      if (code !== 0 || !r || r.is_error) {
+        const msg = (r?.result || err || out || '').slice(0, 300);
+        return reject(new Error(/authenticat|oauth|log ?in/i.test(msg) ? 'The Claude command-line tool is signed out. Run `claude` in Terminal, type /login, then try again.' : msg || `claude exited ${code}`)); }
+      resolve(String(r.result || '')); });
+  });
+}
+app.post('/api/videos/:slug/overlays/suggest', wrap(async (req, res) => {
+  const d = vdir(req.params.slug); const spec = readJSON(path.join(d, 'script.json')); if (!spec) return res.status(404).json({ error: 'Not found' });
+  const i = +req.body?.index; const sc = spec.scenes?.[i]; if (!sc) return res.status(400).json({ error: 'No such scene' });
+  const prompt = `You design on-screen text overlays for a vertical YouTube Short (1080x1920) on the channel ${spec.handle || ''}.\n` +
+    `Video title: ${spec.title}\nScene ${i + 1} of ${spec.scenes.length}. Headline already on screen: ${sc.headline.replace(/<[^>]+>/g, '')}\n` +
+    `Narration (spoken, with word-by-word captions near the bottom): ${sc.narration}\n` +
+    (sc.media ? `The scene shows a ${sc.media.kind} the producer uploaded (${sc.media.layout === 'full' ? 'full background' : 'card in the middle'}).\n` : '') +
+    (req.body?.notes ? `Producer's request: ${String(req.body.notes).slice(0, 300)}\n` : '') +
+    `Suggest 3 different short overlays (max 5 words each, in the same language as the narration) that add punch without repeating the headline or captions: ` +
+    `a key number/date/name, a label, a reaction or a "myth/fact" tag. Only state facts that appear in the narration or headline. ` +
+    `Place them where they won't cover the headline (top ~15%) or captions (bottom ~25%): y between 25 and 70.\n` +
+    `Reply with ONLY a JSON array, each item: {"text": string, "x": 0-100, "y": 25-70, "size": 48-110, "look": "pill"|"plain"|"marker"|"box"|"sticker", ` +
+    `"color": "#rrggbb", "bg": "#rrggbb", "at": seconds after the scene starts (0-4, on the word it belongs to), "anim": "pop"|"fade"|"slide"|"type"}.`;
+  const text = await askClaude(prompt);
+  const m = text.match(/\[[\s\S]*\]/); if (!m) return res.status(502).json({ error: 'Claude did not return suggestions — try again' });
+  let list; try { list = JSON.parse(m[0]); } catch { return res.status(502).json({ error: 'Claude returned malformed suggestions — try again' }); }
+  const ok = list.slice(0, 4).map((o) => ({ text: String(o.text || '').slice(0, 160), x: Math.min(100, Math.max(0, +o.x || 50)), y: Math.min(100, Math.max(0, +o.y || 50)),
+    size: Math.min(220, Math.max(20, +o.size || 72)), look: LOOKS.includes(o.look) ? o.look : 'pill', anim: ANIMS.includes(o.anim) ? o.anim : 'pop',
+    color: /^#[0-9a-f]{3,8}$/i.test(o.color) ? o.color : '#ffffff', bg: /^#[0-9a-f]{3,8}$/i.test(o.bg) ? o.bg : '#e63946', at: Math.min(10, Math.max(0, +o.at || 0.3)) }))
+    .filter((o) => o.text.trim());
+  res.json(ok);
+}));
+
 // 12-second sample of a composed music world, cached (the Workspace "Background music" player).
 app.get('/api/music-preview/:world.wav', wrap(async (req, res) => {
   const { WORLDS, renderMusic } = await import('../src/music.mjs');
@@ -313,6 +420,7 @@ app.post('/api/videos/:slug/design', wrap((req, res) => {
     `check for reels and shorts (fix every error), a 1-second test render of the hardest moment, snapshot --review and REVIEW.md with every P0 fixed, ` +
     `then the delivery render with: node src/render.mjs videos/${slug}. ` +
     `Rules: HYPERFRAMES_NO_TELEMETRY=1 on every HyperFrames command, no usage notes or feedback, never install or update skills, ` +
+    `If a scene has "media" (a file in videos/${slug}/media/) copy it into hf/assets and use it in that scene (muted video / image, per its layout), and render each "overlays" item as on-screen text at its x/y % position and time. ` +
     `no uploads, no HeyGen sign-in. ${req.body?.notes ? 'Producer notes: ' + String(req.body.notes).slice(0, 500) : ''} ` +
     `Finish with one line: DESIGNED <seconds> or FAILED <reason>.`;
   const tools = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill', 'WebSearch', 'WebFetch',
@@ -393,7 +501,7 @@ app.get('/api/system', (req, res) => {
 // ---- media + UI ----
 app.use('/media', (req, res, next) => {
   const rel = decodeURIComponent(req.path).replace(/^\/+/, '');
-  if (!/^[a-z0-9][a-z0-9-]*\/out\/[\w.-]+\.(mp4|png|jpg)$/.test(rel)) return res.status(404).end();
+  if (!/^[a-z0-9][a-z0-9-]*\/out\/[\w.-]+\.(mp4|png|jpg)$/.test(rel) && !/^[a-z0-9][a-z0-9-]*\/media\/(\.thumbs\/)?[A-Za-z0-9][\w.-]*\.(jpe?g|png|webp|gif|mp4|mov|m4v|webm)$/.test(rel)) return res.status(404).end();
   res.sendFile(path.join(VIDEOS, rel), { acceptRanges: true }, (e) => e && !res.headersSent && res.status(404).end());
 });
 app.use('/style-samples', express.static(path.join(ROOT, 'studio', 'style-samples')));

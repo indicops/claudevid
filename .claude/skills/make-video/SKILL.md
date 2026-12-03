@@ -47,6 +47,12 @@ You are the scriptwriter for this channel. Everything is local and free: you wri
    spoken word highlighted), punch-in zoom on every caption change, synthesized SFX (whoosh on panel change, sub-hit when a
    stat/meter lands, pop on sfx bursts), −14 LUFS. A video can use another sheet: `"styleSheet": "style_sheets/<name>.json"`
    (made by the clone-style skill), or override single keys: `"styleSheet": { "sfx": { "volume": 0.3 } }`.
+   **Your own media + text overlays** (animated styles; cinematic uses them when designed): files live in `videos/<slug>/media/`
+   (the studio uploads them there). Per scene: `"media": { "src": "media/clip.mp4", "kind": "video"|"image", "layout": "card"|"full",
+   "start": 2.0 (video trim), "zoom": true (image Ken Burns) }` — videos play muted, loop if short, and replace the characters/icons.
+   `"overlays": [{ "text": "वोटर लिस्ट <b>2026</b>", "x": 50, "y": 45 (% of the stage), "size": 72, "look": "pill"|"sticker"|"marker"|"box"|"plain",
+   "color": "#fff", "bg": "#e63946", "at": 0.5 (s into the scene), "dur": 2 (optional), "anim": "pop"|"slide"|"fade"|"type"|"none" }]` —
+   keep y between ~25 and ~70 so they clear the headline and captions; ≤ 5 words each.
    **Music** is automatic: each video gets a bed composed for its length by `src/music.mjs` (huashu-motion's ABC composer,
    MIT, rendered locally) and ducked under the voice. The style picks the world — comic→`funk`, gold→`pulse`, brick→`toybox`,
    flat→`lofi`, pixel→`chip`, techui→`techno`, cinematic→`cinema`. Override with `"musicWorld": "<world>"` when the topic's

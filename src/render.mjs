@@ -152,7 +152,7 @@ if (ANIM_STYLES.includes(style)) {
     process.env.CLIP = `${(timeline[k].start + Math.min(0.4, timeline[k].dur / 4)).toFixed(2)},1.5`;
   }
   const vid = path.join(tmp, 'anim.mp4');
-  await renderAnimated({ browser, styleName: style, spec, scenes, timeline, total: clock, fps: FPS, outVideo: vid, tmp, sheet: SHEET });
+  await renderAnimated({ browser, styleName: style, spec, scenes, timeline, total: clock, fps: FPS, outVideo: vid, tmp, sheet: SHEET, dir });
   if (process.env.PREVIEW) { await browser.close(); process.exit(0); }
   const audio = path.join(tmp, 'audio.wav');
   ff([...voiced.flatMap((v) => ['-i', v.wav]), '-filter_complex', `${voiced.map((_, i) => `[${i}:a]`).join('')}concat=n=${voiced.length}:v=0:a=1[a]`, '-map', '[a]', audio]);

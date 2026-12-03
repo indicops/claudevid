@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bold, X, Plus, Search, Landmark, Gauge, Sparkle, Hash, Type, Mic, Image as ImageIcon } from 'lucide-react';
 import { api, wordsOf, STYLE_INFO, type Scene } from '../api';
 import { Toggle, cx, Badge } from './ui';
+import { MediaSection, OverlaysSection } from './SceneMedia';
 
 const THEMES = ['#f59e0b', '#ec4899', '#0ea5e9', '#22c55e', '#a855f7', '#f97316'];
 const EMOJI_SUGGEST = ['👩🏽‍💼', '👨🏽‍💼', '🙋🏽‍♀️', '👩🏽‍⚖️', '👩🏽‍🏫', '👩🏽‍🎓', '🏛️', '🗳️', '📜', '⚖️', '💰', '📊', '⏳', '🗓️', '🤝🏽', '✍️', '📣', '🇮🇳'];
@@ -38,7 +39,7 @@ function Section({ icon: Icon, title, hint, children }: any) {
   );
 }
 
-export default function SceneEditor({ scene, index, style, onChange }: { scene: Scene; index: number; style: string; onChange: (s: Scene) => void }) {
+export default function SceneEditor({ slug, scene, index, style, onChange }: { slug: string; scene: Scene; index: number; style: string; onChange: (s: Scene) => void }) {
   const set = (patch: Partial<Scene>) => onChange({ ...scene, ...patch });
   const head = useRef<HTMLInputElement>(null);
   const [emoji, setEmoji] = useState(''); const [picker, setPicker] = useState(false);
@@ -72,6 +73,10 @@ export default function SceneEditor({ scene, index, style, onChange }: { scene: 
         </div>
       </Section>
 
+      <MediaSection slug={slug} scene={scene} set={set} supported={style !== 'slides'} />
+      <OverlaysSection slug={slug} scene={scene} index={index} set={set} secs={secs} />
+
+      {scene.media && <p className="-mt-2 px-1 text-xs text-slate-500">Characters / icons are hidden in scenes that show your own image or video.</p>}
       <Section icon={ImageIcon} title={visual === 'icons' ? 'Icons' : 'Characters'} hint={visual === 'icons' ? 'Line icons for this style (Lucide set). 1–2 per scene works best.' : 'Emoji become characters in this style. Women/neutral figures with 🏽 skin tone by default.'}>
         {visual === 'icons' ? (
           <div className="relative flex flex-wrap items-center gap-2">

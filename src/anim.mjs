@@ -3,7 +3,7 @@
 // screenshots each frame and pipes it to ffmpeg. Styles live in src/styles/<name>.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 
 export const W = 1080, H = 1920;
@@ -57,14 +57,50 @@ export function parliament(mode = 'ink', { color = '#000', cls = 'bgart', delay 
 export const svgDataUrl = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.replace(/class="[^"]*"/, '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" '));
 
 // ---------- page + engine ----------
+// How an uploaded image/video card is framed in each style: [border, radius, shadow]
+const MEDIA_LOOK = {
+  comic: ['8px solid #111', '6px', '12px 12px 0 #111'], gold: ['3px solid #d4af37', '6px', '0 0 0 10px rgba(212,175,55,.12)'],
+  brick: ['12px solid #f2cd37', '6px', '0 10px 0 #b8941f'], flat: ['12px solid #fff', '32px', '0 24px 50px rgba(30,40,80,.22)'],
+  pixel: ['8px solid #fff1e8', '0', '8px 8px 0 #000'], techui: ['2px solid rgba(255,138,61,.85)', '20px', '0 0 40px rgba(255,138,61,.35)'],
+};
+
+// Scene media → what the page needs. Videos become a JPEG frame sequence (30 fps, cropped to fill) so every
+// rendered frame shows exactly the right picture; images are used as they are.
+function prepMedia(dir, scenes, timeline, tmp) {
+  const root = path.resolve(dir, 'media');
+  return scenes.map((sc, i) => {
+    if (!sc.media?.src) return sc;
+    const file = path.resolve(dir, sc.media.src);
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) { console.warn(`scene ${i + 1}: media ${sc.media.src} not found — skipped`); return sc; }
+    const layout = sc.media.layout === 'full' ? 'full' : 'card';
+    const M = { kind: sc.media.kind, layout, zoom: sc.media.kind === 'image' && sc.media.zoom !== false, url: 'file://' + file };
+    if (sc.media.kind === 'video') {
+      const out = path.join(tmp, 'media', `s${i}`); fs.mkdirSync(out, { recursive: true });
+      const [w, h] = layout === 'full' ? [1000, 1590] : [1000, 1000];
+      const dur = (timeline[i]?.dur || 5) + 1;
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(+sc.media.start || 0), '-i', file, '-t', dur.toFixed(2), '-an',
+        '-vf', `fps=30,scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}`, '-q:v', '3', path.join(out, '%05d.jpg')]);
+      M.frames = fs.readdirSync(out).filter((f) => f.endsWith('.jpg')).length;
+      if (!M.frames) { console.warn(`scene ${i + 1}: could not read video ${sc.media.src} — skipped`); return sc; }
+      M.prefix = 'file://' + out + '/'; M.url = M.prefix + '00001.jpg';
+    }
+    return { ...sc, _media: M };
+  });
+}
+
 function pageHtml(style, spec, scenes, timeline, sheet = {}) {
   const panels = scenes.map((sc, i) => {
     const stat = sc.stat ? `<div class="stat${String(sc.stat.big).length > 4 ? ' long' : ''}"><b>${esc(sc.stat.big)}</b>${sc.stat.label ? `<span>${esc(sc.stat.label)}</span>` : ''}</div>` : '';
     const meter = sc.meter ? `<div class="meter" data-from="${sc.meter.from ?? sc.meter.value}" data-to="${sc.meter.value}"><span>${esc(sc.meter.label)}</span><div class="bar"><i></i></div></div>` : '';
     const sfx = sc.sfx ? `<div class="sfx${sc.stat || sc.meter ? ' low' : ''}">${style.sfx(sc)}</div>` : '';
-    return `<section class="panel" id="p${i}" style="${style.panelVars(sc, i)}"><div class="cam">${style.decor(sc, i)}
-      <div class="col"><div class="capbox">${sc.headline}</div>${stat}${meter}<div class="spacer"></div>
-      <div class="bubble"><p></p></div><div class="chars">${style.chars(sc, i)}</div></div>${sfx}</div></section>`;
+    const M = sc._media;   // resolved by renderAnimated: { kind, layout, url, frames, prefix }
+    const mediaEl = M ? `<div class="media ${M.layout}" data-kind="${M.kind}" data-zoom="${M.zoom ? 1 : 0}"><img src="${M.url}"${M.frames ? ` data-prefix="${M.prefix}" data-frames="${M.frames}"` : ''}></div>` : '';
+    const ovs = (sc.overlays || []).map((o) => `<div class="ovl ovl-${o.look || 'pill'}" data-at="${+o.at || 0}" data-dur="${o.dur ? +o.dur : ''}" data-anim="${o.anim || 'pop'}" ` +
+      `style="left:${+o.x}%;top:${+o.y}%;font-size:${+o.size || 72}px;--oc:${o.color || '#ffffff'};--ob:${o.bg || '#e63946'}">` +
+      `${esc(o.text).replace(/&lt;(\/?)b&gt;/g, '<$1b>').replace(/\n/g, '<br>')}</div>`).join('');
+    return `<section class="panel${M ? ' has-media media-' + M.layout : ''}" id="p${i}" style="${style.panelVars(sc, i)}"><div class="cam">${style.decor(sc, i)}${M?.layout === 'full' ? mediaEl : ''}
+      <div class="col"><div class="capbox">${sc.headline}</div>${stat}${meter}${M?.layout === 'card' ? mediaEl : '<div class="spacer"></div>'}
+      <div class="bubble"><p></p></div><div class="chars">${M ? '' : style.chars(sc, i)}</div></div>${sfx}</div>${ovs}</section>`;
   }).join('');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   ${style.fonts}
@@ -81,9 +117,23 @@ function pageHtml(style, spec, scenes, timeline, sheet = {}) {
   .meter{margin-top:60px;width:86%}.meter .bar{height:60px;margin-top:12px}.meter .bar i{display:block;height:100%;width:0}
   canvas.mosaic{display:block}
   .cam{position:absolute;inset:0;transform-origin:50% 62%}
+  .media{overflow:hidden;position:relative}
+  .media img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 45%}
+  .media.card{flex:1;min-height:0;width:100%;margin:30px 0 26px;border:var(--mb);border-radius:var(--mr);box-shadow:var(--ms)}
+  .media.full{position:absolute;inset:0;z-index:2}
+  .media.full::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.58) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 52%,rgba(0,0,0,.62) 100%)}
+  .ovl{position:absolute;z-index:6;transform:translate(-50%,-50%);font-weight:800;line-height:1.12;text-align:center;max-width:90%;width:max-content;color:var(--oc);visibility:hidden}
+  .ovl b{color:var(--ob)}
+  .ovl-pill{background:var(--ob);padding:.22em .62em .26em;border-radius:999px;box-shadow:0 .12em .4em rgba(0,0,0,.28)}
+  .ovl-pill b,.ovl-sticker b,.ovl-marker b{color:var(--ob);background:var(--oc);padding:0 .14em;border-radius:.12em}
+  .ovl-plain{text-shadow:0 .05em .3em rgba(0,0,0,.75),0 0 .06em rgba(0,0,0,.9)}
+  .ovl-marker{padding:0 .2em;background:linear-gradient(transparent 52%,var(--ob) 52%,var(--ob) 92%,transparent 92%)}
+  .ovl-box{padding:.2em .5em;border:.08em solid var(--ob);border-radius:.18em;background:rgba(0,0,0,.42)}
+  .ovl-sticker{background:var(--ob);padding:.2em .55em;border:.06em solid #111;box-shadow:.1em .1em 0 #111;rotate:-4deg}
   .bubble .w{display:inline-block;transform-origin:50% 75%;padding:0 .14em}
   .bubble .w:not(.said){opacity:${sheet.captions?.dimUnspoken ?? 0.35}}
   .bubble .w.on{color:var(--hl,#e63946)}
+  .panel{--mb:${MEDIA_LOOK[style.name]?.[0] || '6px solid rgba(0,0,0,.85)'};--mr:${MEDIA_LOOK[style.name]?.[1] || '22px'};--ms:${MEDIA_LOOK[style.name]?.[2] || '0 18px 40px rgba(0,0,0,.25)'}}
   ${style.css}
   </style></head><body>${style.chrome(spec, scenes)}
   <div class="stage">${panels}</div>
@@ -150,8 +200,13 @@ function pageHtml(style, spec, scenes, timeline, sheet = {}) {
     return { el, draws, spin: [...el.querySelectorAll('.spin')], drift: [...el.querySelectorAll('.drift')], scroll: [...el.querySelectorAll('.scroll')],
       cap: el.querySelector('.capbox'), stat: el.querySelector('.stat'), meter: el.querySelector('.meter'), sfx: el.querySelector('.sfx'),
       bub: el.querySelector('.bubble'), txt: el.querySelector('.bubble p'), chars: [...el.querySelectorAll('.ch')], last: '',
-      cam: el.querySelector('.cam'), lastC: -2, spans: [] };
+      cam: el.querySelector('.cam'), lastC: -2, spans: [],
+      media: el.querySelector('.media img'), mzoom: el.querySelector('.media')?.dataset.zoom === '1',
+      ovl: [...el.querySelectorAll('.ovl')].map((o) => ({ el: o, at: +o.dataset.at, dur: +o.dataset.dur || 0, anim: o.dataset.anim, html: o.innerHTML,
+        g: [...seg.segment(o.textContent)].map((x) => x.segment) })) };
   });
+  const capFont = getComputedStyle(document.querySelector('.capbox') || document.body).fontFamily;
+  document.querySelectorAll('.ovl').forEach((o) => (o.style.fontFamily = capFont));
   const dots = [...document.querySelectorAll('.prog i')];
   const tc = document.querySelector('.tc');
   window.render = (t) => {
@@ -228,14 +283,37 @@ function pageHtml(style, spec, scenes, timeline, sheet = {}) {
       if (CFG.bubble === 'pop') p.bub.style.transform = 'scale(' + (0.6 + 0.4 * back(clamp(a))) + ')';
       if (CFG.bubble === 'fade') { p.bub.style.opacity = outC(a); p.bub.style.transform = 'translateY(' + (1 - outC(a)) * 24 + 'px)'; }
     }
+    let pending = null;
+    [i, i - 1].forEach((k) => { const q = P[k]; if (!q || !q.media) return;   // the outgoing panel keeps playing during the transition
+      const lk = t - TL[k].start, img = q.media;
+      if (img.dataset.prefix) { const n = +img.dataset.frames, f = (Math.max(0, Math.floor(lk * 30)) % n) + 1;
+        const src = img.dataset.prefix + String(f).padStart(5, '0') + '.jpg';
+        if (img.getAttribute('src') !== src) { img.setAttribute('src', src); pending = (pending || Promise.resolve()).then(() => img.decode().catch(() => {})); } }
+      else if (q.mzoom) img.style.transform = 'scale(' + (1 + 0.08 * clamp(lk / Math.max(1, TL[k].dur))).toFixed(4) + ')';
+    });
+    p.ovl.forEach((o) => {
+      const lo = (i === 0 && o.at <= 0.25 ? Math.max(local, 1.2) : local) - o.at;   // frame-0 hook: scene 1's first text is already up
+      const on = lo >= 0 && (!o.dur || lo < o.dur);
+      o.el.style.visibility = on ? 'visible' : 'hidden'; if (!on) return;
+      const a = clamp(lo / 0.35), base = 'translate(-50%,-50%) ';
+      if (o.anim === 'pop') { o.el.style.transform = base + 'scale(' + (0.4 + 0.6 * back(a)) + ')'; o.el.style.opacity = Math.min(1, a * 3); }
+      else if (o.anim === 'fade') { o.el.style.transform = base; o.el.style.opacity = outC(a); }
+      else if (o.anim === 'slide') { o.el.style.transform = base + 'translateY(' + (1 - outC(a)) * 60 + 'px)'; o.el.style.opacity = outC(a); }
+      else if (o.anim === 'type') { const n = Math.ceil(o.g.length * clamp(lo / Math.max(0.4, o.g.length * 0.05)));
+        const txt = o.g.slice(0, n).join(''); if (o.el.textContent !== txt) o.el.textContent = txt; o.el.style.transform = base; }
+      else { o.el.style.transform = base; o.el.style.opacity = 1; }
+      if (o.anim !== 'type' && o.el.innerHTML !== o.html) o.el.innerHTML = o.html;
+    });
     dots.forEach((d, j) => d.className = j <= i ? 'on' : '');
     if (tc) tc.textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + (t % 60).toFixed(1).padStart(4, '0');
+    return pending;
   };
   </script></body></html>`;
 }
 
-export async function renderAnimated({ browser, styleName, spec, scenes, timeline, total, fps = 30, outVideo, tmp, sheet = {} }) {
-  const style = (await import(`./styles/${styleName}.mjs`)).default;
+export async function renderAnimated({ browser, styleName, spec, scenes, timeline, total, fps = 30, outVideo, tmp, sheet = {}, dir = null }) {
+  const style = { name: styleName, ...(await import(`./styles/${styleName}.mjs`)).default };
+  if (dir) scenes = prepMedia(dir, scenes, timeline, tmp);
   const scale = style.scale || 1;
   const page = await browser.newPage();
   await page.setViewport({ width: Math.round(W * scale), height: Math.round(H * scale) });
