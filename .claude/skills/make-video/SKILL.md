@@ -47,6 +47,12 @@ You are the scriptwriter for this channel. Everything is local and free: you wri
    spoken word highlighted), punch-in zoom on every caption change, synthesized SFX (whoosh on panel change, sub-hit when a
    stat/meter lands, pop on sfx bursts), −14 LUFS. A video can use another sheet: `"styleSheet": "style_sheets/<name>.json"`
    (made by the clone-style skill), or override single keys: `"styleSheet": { "sfx": { "volume": 0.3 } }`.
+   **Music** is automatic: each video gets a bed composed for its length by `src/music.mjs` (huashu-motion's ABC composer,
+   MIT, rendered locally) and ducked under the voice. The style picks the world — comic→`funk`, gold→`pulse`, brick→`toybox`,
+   flat→`lofi`, pixel→`chip`, techui→`techno`, cinematic→`cinema`. Override with `"musicWorld": "<world>"` when the topic's
+   mood differs (a sombre topic in comic style → `cinema`), `"music": false` for none, or write a full custom score as
+   `"musicScore": "<ABC>"` (L:1/8, voices `V:ID inst=<name> gain=0.3–0.8`, drums `inst=drums kit=pop|acoustic|808|lofi|chip|cinematic`;
+   keep it melody-light — the narration is the melody). Test a world alone: `node src/music.mjs funk 20 /tmp/m.wav`.
 5. **Preview first**: `PREVIEW=auto node src/render.mjs videos/<slug>` writes one still per scene to `videos/<slug>/out/preview-*.png` in ~15 s. Look at them, fix overlaps/overflow, then do the full render: `node src/render.mjs videos/<slug>` (≈ 2 min).
 6. **Check it**: grab frames with `ffmpeg -ss 3 -i videos/<slug>/out/final.mp4 -frames:v 1 /tmp/f.png`, look at them before showing the user. Delete `out/preview-*.png` afterwards.
 7. **Don't upload automatically.** Tell the user the path and the upload commands; upload only when they say so:

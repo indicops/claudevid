@@ -19,6 +19,10 @@
     "burst": "pop",
     "volume": 0.5
   },
-  "music": { "volume": 0.1 },
+  "music": {
+    "enabled": true,
+    "volume": 0.32,
+    "notes": "Composed bed per style (src/music.mjs), ducked under the voice. world: funk|pulse|toybox|lofi|chip|techno|cinema to force one."
+  },
   "loudness": -14
 }

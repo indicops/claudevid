@@ -10,6 +10,7 @@ import 'dotenv/config';
 import { synth, provider } from './tts.mjs';
 import { renderAnimated, ANIM_STYLES } from './anim.mjs';
 import { sfxCues, mixSfx } from './sfx.mjs';
+import { musicFor, renderMusic, duckFilter } from './music.mjs';
 
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const W = 1080, H = 1920, FPS = 30;
@@ -202,15 +203,21 @@ await shot(slideHtml({ theme: THEMES[0], headline: spec.thumbnailText || spec.ti
   path.join(out, 'thumbnail.png'), 1280, 720);
 await browser.close();
 
-// 4. Optional background music (drop free tracks into assets/music/)
+// 4. Background music: a track dropped in assets/music/ (or spec.music = path), else a bed composed for this video
+//    (src/music.mjs — per-style world, rendered locally). The bed ducks under the narration.
 const final = path.join(out, 'final.mp4');
 const musicDir = path.resolve('assets/music');
 const tracks = fs.existsSync(musicDir) ? fs.readdirSync(musicDir).filter((f) => /\.(mp3|m4a|wav)$/i.test(f)) : [];
-const track = spec.music ? path.resolve(spec.music) : tracks.length ? path.join(musicDir, tracks[Math.floor(Math.random() * tracks.length)]) : null;
+let track = typeof spec.music === 'string' ? path.resolve(spec.music) : tracks.length && spec.music !== false ? path.join(musicDir, tracks[Math.floor(Math.random() * tracks.length)]) : null;
+let musicLabel = track ? path.basename(track) : '';
+if (!track) {
+  const m = musicFor(spec, style, SHEET);
+  if (m) { track = renderMusic({ ...m, seconds: duration(joined), out: path.join(tmp, 'music.wav') }); musicLabel = `composed · ${m.world}`; }
+}
 if (track) {
   ff(['-i', joined, '-stream_loop', '-1', '-i', track, '-filter_complex',
-    `[1:a]volume=${SHEET.music?.volume ?? 0.1}[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=${LUFS}:TP=-1.5:LRA=11[a]`,
-    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final]);
+    `${duckFilter(SHEET.music?.volume ?? 0.32)},loudnorm=I=${LUFS}:TP=-1.5:LRA=11[a]`,
+    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', final]);
 } else {
   ff(['-i', joined, '-c:v', 'copy', '-af', `loudnorm=I=${LUFS}:TP=-1.5:LRA=11`, '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', final]);
 }
@@ -219,6 +226,6 @@ fs.writeFileSync(path.join(out, 'meta.json'), JSON.stringify({
   title: spec.title, description: [spec.description, credit].filter(Boolean).join('\n'), tags: spec.tags || [], hashtags: spec.hashtags || [],
 }, null, 2));
 fs.rmSync(tmp, { recursive: true, force: true });
-console.log(`\n✅ ${final}  (${duration(final).toFixed(1)}s)${track ? '  music: ' + path.basename(track) : ''}`);
+console.log(`\n✅ ${final}  (${duration(final).toFixed(1)}s)${musicLabel ? '  music: ' + musicLabel : ''}`);
 
 process.exit(0); // don’t let lingering keep-alive sockets hold the process open

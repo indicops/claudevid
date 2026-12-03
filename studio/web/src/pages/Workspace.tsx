@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Camera as Instagram, TestTube2, Wand2, ArrowLeft, Save, Eye, Clapperboard, CirclePlay as Youtube, Copy, Archive, Plus, ChevronUp, ChevronDown, Trash2, CopyPlus, Loader2, Film, LayoutPanelTop, FileJson, FileText, Download, ExternalLink, AlertTriangle, MoreHorizontal, Ban } from 'lucide-react';
-import { api, strip, wordsOf, fmtDur, STYLE_INFO, type VideoDetail, type Script, type Scene } from '../api';
+import { api, strip, wordsOf, fmtDur, STYLE_INFO, MUSIC_WORLDS, type VideoDetail, type Script, type Scene } from '../api';
 import { Badge, Button, Empty, Modal, Progress, Tabs, cx, useToast } from '../components/ui';
 import SceneEditor from '../components/SceneEditor';
 import { StatusBadge } from './Library';
@@ -30,6 +30,19 @@ function DetailsForm({ s, set, sheets }: { s: Script; set: (p: Partial<Script>) 
             </select></div>
           <div><label className="label">Series label</label><input className="field" value={s.series || ''} onChange={(e) => set({ series: e.target.value })} /></div>
         </div>
+        <div><label className="label">Background music</label>
+          <div className="flex flex-wrap items-center gap-2">
+            <select className="field min-w-[12rem] flex-1" value={s.music === false ? 'off' : s.musicScore ? 'custom' : s.musicWorld || 'auto'}
+              onChange={(e) => { const v = e.target.value; set(v === 'off' ? { music: false, musicWorld: undefined } : v === 'auto' ? { music: undefined, musicWorld: undefined } : v === 'custom' ? {} : { music: undefined, musicWorld: v }); }}>
+              <option value="auto">Auto — matches the style ({MUSIC_WORLDS[Object.keys(MUSIC_WORLDS).find((k) => MUSIC_WORLDS[k].style === (s.style || 'flat')) || 'lofi']?.name || 'Lo-fi'})</option>
+              {Object.entries(MUSIC_WORLDS).map(([k, w]) => <option key={k} value={k}>{w.name} — {w.feel}</option>)}
+              {s.musicScore && <option value="custom">Custom score (written by Claude)</option>}
+              <option value="off">No music</option>
+            </select>
+            {s.music !== false && !s.musicScore && <audio controls preload="none" className="h-9 w-full sm:w-56" key={s.musicWorld || s.style || 'auto'}
+              src={`/api/music-preview/${s.musicWorld || Object.keys(MUSIC_WORLDS).find((k) => MUSIC_WORLDS[k].style === (s.style || 'flat')) || 'lofi'}.wav`} />}
+          </div>
+          <p className="mt-1 text-[11px] text-slate-500">Composed for each video on this Mac (free, no licences) and turned down automatically while the voice speaks.</p></div>
       </section>
       <section className="card space-y-4 p-5">
         <h4 className="text-sm font-semibold">Publishing</h4>

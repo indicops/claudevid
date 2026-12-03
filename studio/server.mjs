@@ -75,7 +75,7 @@ function summary(slug) {
   };
 }
 const listSlugs = () => fs.readdirSync(VIDEOS).filter((s) => SLUG.test(s) && fs.existsSync(path.join(VIDEOS, s, 'script.json')));
-const wrap = (fn) => (req, res) => Promise.resolve(fn(req, res)).catch((e) => res.status(e.status || 500).json({ error: e.message }));
+const wrap = (fn) => (req, res) => Promise.resolve().then(() => fn(req, res)).catch((e) => res.status(e.status || 500).json({ error: e.message }));
 
 // ---- jobs ----
 const jobs = new Map(); const listeners = new Map(); const heavyQueue = []; let heavyBusy = false;
@@ -143,7 +143,11 @@ function validateScript(s) {
   s.scenes.forEach((sc, i) => { if (!sc.narration?.trim()) throw Object.assign(new Error(`Scene ${i + 1} has no narration`), { status: 400 });
     if (!sc.headline?.trim()) throw Object.assign(new Error(`Scene ${i + 1} has no headline`), { status: 400 }); });
   if (s.style && !STYLES.includes(s.style)) throw Object.assign(new Error('Unknown style'), { status: 400 });
+  if (s.musicWorld != null && !MUSIC_WORLDS.includes(s.musicWorld)) throw Object.assign(new Error('Unknown music world'), { status: 400 });
+  if (s.music != null && typeof s.music !== 'boolean') throw Object.assign(new Error('music must be true/false (track paths are set by hand in script.json)'), { status: 400 });
+  if (s.musicScore != null && (typeof s.musicScore !== 'string' || s.musicScore.length > 20000)) throw Object.assign(new Error('musicScore must be ABC text'), { status: 400 });
 }
+const MUSIC_WORLDS = ['funk', 'pulse', 'toybox', 'lofi', 'chip', 'techno', 'cinema'];
 app.put('/api/videos/:slug', wrap((req, res) => {
   const d = vdir(req.params.slug); if (!fs.existsSync(path.join(d, 'script.json'))) return res.status(404).json({ error: 'Not found' });
   validateScript(req.body); writeJSON(path.join(d, 'script.json'), req.body); res.json(summary(req.params.slug));
@@ -245,6 +249,16 @@ app.get('/api/events', (req, res) => { // Server-Sent Events: every job update
 });
 
 // ---- API: AI script generation via Claude Code CLI (uses the user's Claude plan, no API key) ----
+// 12-second sample of a composed music world, cached (the Workspace "Background music" player).
+app.get('/api/music-preview/:world.wav', wrap(async (req, res) => {
+  const { WORLDS, renderMusic } = await import('../src/music.mjs');
+  if (!WORLDS[req.params.world]) return res.status(404).end();
+  const dir = path.join(ROOT, 'assets/music-previews'); fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, `${req.params.world}.wav`);
+  if (!fs.existsSync(f)) renderMusic({ world: req.params.world, seconds: 12, out: f });
+  res.type('audio/wav').sendFile(f);
+}));
+
 app.post('/api/generate', wrap((req, res) => {
   const { topic, style, scenes = 7, notes = '', language } = req.body || {};
   if (!topic?.trim()) return res.status(400).json({ error: 'Topic is required' });

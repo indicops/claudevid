@@ -54,10 +54,10 @@ export default function Styles() {
                 <Num label="Zoom speed (s)" min={0.1} max={1} value={sheet.pacing?.punchDur} onChange={(v) => set('pacing', 'punchDur', v)} />
               </div></div>
             <div className="card p-5"><div className="mb-4 flex items-center gap-2"><Volume2 className="size-4 text-slate-500" /><h3 className="font-semibold">Sound</h3></div>
-              <div className="mb-4"><Toggle checked={sheet.sfx?.enabled !== false} onChange={(v) => set('sfx', 'enabled', v)} label="Sound effects (whoosh, hit, pop)" /></div>
+              <div className="mb-4 space-y-2"><Toggle checked={sheet.sfx?.enabled !== false} onChange={(v) => set('sfx', 'enabled', v)} label="Sound effects (whoosh, hit, pop)" /><Toggle checked={sheet.music?.enabled !== false} onChange={(v) => set('music', 'enabled', v)} label="Background music (composed per video, ducks under the voice)" /></div>
               <div className="grid grid-cols-3 gap-3">
                 <Num label="SFX volume" min={0} max={1.5} value={sheet.sfx?.volume} onChange={(v) => set('sfx', 'volume', v)} />
-                <Num label="Music volume" min={0} max={1} value={sheet.music?.volume} onChange={(v) => set('music', 'volume', v)} hint="Tracks in assets/music" />
+                <Num label="Music volume" min={0} max={1} value={sheet.music?.volume} onChange={(v) => set('music', 'volume', v)} hint="0.32 default · ducks under voice" />
                 <div><label className="label">Loudness (LUFS)</label><input type="number" className="field" step={1} value={sheet.loudness ?? -14} onChange={(e) => { setSheet({ ...sheet, loudness: +e.target.value }); setDirty(true); }} /><p className="mt-1 text-[11px] text-slate-500">−14 = YouTube/IG</p></div>
               </div></div>
             <div className="card p-5"><div className="mb-3 flex items-center gap-2"><Ruler className="size-4 text-slate-500" /><h3 className="font-semibold">Cloned style sheets</h3></div>

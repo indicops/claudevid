@@ -7,6 +7,17 @@ export type Scene = {
 export type Script = {
   style?: string; series?: string; handle?: string; voice?: string; rate?: number; styleSheet?: string | object;
   title: string; thumbnailText?: string; scenes: Scene[]; description?: string; tags?: string[]; hashtags?: string[];
+  music?: boolean | string; musicWorld?: string; musicScore?: string;
+};
+// Composed background-music worlds (src/music.mjs). 'auto' = the one that goes with the art style.
+export const MUSIC_WORLDS: Record<string, { name: string; feel: string; style?: string }> = {
+  funk: { name: 'Funk', feel: 'live kit, slap bass, clav — playful', style: 'comic' },
+  pulse: { name: 'Pulse', feel: 'marimba, strings, pizzicato — elegant, no drums', style: 'gold' },
+  toybox: { name: 'Toy box', feel: 'ukulele, glockenspiel — light and bouncy', style: 'brick' },
+  lofi: { name: 'Lo-fi', feel: 'kalimba, rhodes, lazy beat — warm', style: 'flat' },
+  chip: { name: 'Chiptune', feel: '8-bit arpeggios — game-like', style: 'pixel' },
+  techno: { name: 'Minimal techno', feel: 'four-on-the-floor, pad — focused', style: 'techui' },
+  cinema: { name: 'Cinematic', feel: 'piano over low strings — serious', style: 'cinematic' },
 };
 export type VideoSummary = {
   slug: string; title: string; style: string; scenes: number; words: number; estSeconds: number; updatedAt: number;
