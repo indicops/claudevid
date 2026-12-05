@@ -1,0 +1,93 @@
+{
+  "series": "वोटर लिस्ट SIR",
+  "handle": "@Indicopstube",
+  "style": "techui",
+  "title": "SIR के बाद वोटर लिस्ट में आपका नाम है या कट गया? 30 सेकंड में चेक करें #shorts",
+  "thumbnailText": "नाम <b>है</b> या<br><b>कट</b> गया?",
+  "description": "SIR के बाद वोटर लिस्ट में अपना नाम ऑनलाइन कैसे चेक करें: voters.eci.gov.in → Search in Electoral Roll → EPIC (वोटर ID) नंबर। Voter Helpline ऐप से भी चेक कर सकते हैं। नाम न मिले तो दावे की अवधि में फ़ॉर्म 6 भरें।\n\nयह वीडियो AI टूल्स (स्क्रिप्ट और आवाज़) की मदद से बनाया गया है। तारीख़ें राज्य के हिसाब से अलग हैं — अपने राज्य के CEO की वेबसाइट या voters.eci.gov.in पर ज़रूर देखें।",
+  "tags": [
+    "SIR",
+    "वोटर लिस्ट",
+    "नाम चेक करें",
+    "voters.eci.gov.in",
+    "EPIC",
+    "फ़ॉर्म 6",
+    "Election Commission"
+  ],
+  "hashtags": [
+    "#shorts",
+    "#SIR",
+    "#वोटरलिस्ट",
+    "#VoterID"
+  ],
+  "scenes": [
+    {
+      "headline": "नाम <b>है</b>… या <b>कट</b> गया?",
+      "icons": [
+        "list-checks",
+        "user-check"
+      ],
+      "narration": "SIR के बाद वोटर लिस्ट में आपका नाम है, या कट गया?"
+    },
+    {
+      "headline": "<b>30 सेकंड</b> में चेक",
+      "icons": [
+        "globe"
+      ],
+      "overlays": [
+        {
+          "text": "voters.eci.gov.in",
+          "x": 50,
+          "y": 42,
+          "size": 64,
+          "look": "pill",
+          "color": "#ffffff",
+          "bg": "#e63946",
+          "at": 0.6,
+          "anim": "type"
+        }
+      ],
+      "narration": "बस तीस सेकंड लगेंगे। वेबसाइट खोलिए, वोटर्स डॉट ई सी आई डॉट जी ओ वी डॉट इन।"
+    },
+    {
+      "headline": "<b>EPIC</b> नंबर डालें",
+      "icons": [
+        "search",
+        "smartphone"
+      ],
+      "overlays": [
+        {
+          "text": "Search in Electoral Roll",
+          "x": 50,
+          "y": 42,
+          "size": 56,
+          "look": "pill",
+          "color": "#ffffff",
+          "bg": "#457b9d",
+          "at": 0.4,
+          "anim": "pop"
+        }
+      ],
+      "narration": "सर्च इन इलेक्टोरल रोल दबाइए, और अपने वोटर आईडी का एपिक नंबर डालिए।"
+    },
+    {
+      "headline": "नाम <b>नहीं</b> मिला?",
+      "icons": [
+        "file-plus"
+      ],
+      "stat": {
+        "big": "फ़ॉर्म 6",
+        "label": "दावे की अवधि में भरें"
+      },
+      "sfx": "ज़रूरी!",
+      "narration": "नाम दिख गया, तो बढ़िया। नहीं दिखा, तो दावे की अवधि में फ़ॉर्म छह भरिए।"
+    },
+    {
+      "headline": "उन्हें <b>भेजें</b> जो नहीं जानते…",
+      "icons": [
+        "share-2"
+      ],
+      "narration": "और ये वीडियो उन्हें भेजिए, जो अब तक नहीं जानते कि…"
+    }
+  ]
+}
