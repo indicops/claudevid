@@ -318,6 +318,29 @@ app.post('/api/videos/:slug/media', express.raw({ type: () => true, limit: '400m
   res.json(mediaInfo(d, name));
 }));
 
+// The Claude CLI may print diagnostic lines (e.g. "[claude-code:unrecognized_model] {...}") before its
+// JSON envelope, so read the last line that parses as the envelope instead of the whole output.
+function claudeEnvelope(raw) {
+  const lines = String(raw || '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l.startsWith('{')).reverse();
+  for (const l of lines) { try { const r = JSON.parse(l); if (r && typeof r === 'object' && ('result' in r || r.type === 'result')) return r; } catch {} }
+  return null;
+}
+// First complete JSON object/array in free text (string-aware brace matching), or throws.
+function firstJSON(text, open = '{') {
+  const close = open === '{' ? '}' : ']'; const t = String(text || '');
+  for (let start = t.indexOf(open); start !== -1; start = t.indexOf(open, start + 1)) {
+    let depth = 0, inStr = false, esc = false;
+    for (let i = start; i < t.length; i++) {
+      const c = t[i];
+      if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+      if (c === '"') inStr = true;
+      else if (c === '{' || c === '[') depth++;
+      else if (c === '}' || c === ']') { if (--depth === 0) { if (c !== close) break; try { return JSON.parse(t.slice(start, i + 1)); } catch { break; } } }
+    }
+  }
+  throw new Error(`No ${open === '{' ? 'JSON object' : 'JSON array'} found`);
+}
+
 // ---- API: AI text overlays for one scene (Claude, no tools, ~10–30 s) ----
 function askClaude(prompt, timeoutMs = 120000) {
   return new Promise((resolve, reject) => {
@@ -326,7 +349,7 @@ function askClaude(prompt, timeoutMs = 120000) {
     let out = '', err = ''; const timer = setTimeout(() => p.kill('SIGTERM'), timeoutMs);
     p.stdout.on('data', (x) => (out += x)); p.stderr.on('data', (x) => (err += x));
     p.on('close', (code) => { clearTimeout(timer);
-      let r = null; try { r = JSON.parse(out); } catch {}
+      const r = claudeEnvelope(out);
       if (code !== 0 || !r || r.is_error) {
         const msg = (r?.result || err || out || '').slice(0, 300);
         return reject(new Error(/authenticat|oauth|log ?in/i.test(msg) ? 'The Claude command-line tool is signed out. Run `claude` in Terminal, type /login, then try again.' : msg || `claude exited ${code}`)); }
@@ -347,8 +370,7 @@ app.post('/api/videos/:slug/overlays/suggest', wrap(async (req, res) => {
     `Reply with ONLY a JSON array, each item: {"text": string, "x": 0-100, "y": 25-70, "size": 48-110, "look": "pill"|"plain"|"marker"|"box"|"sticker", ` +
     `"color": "#rrggbb", "bg": "#rrggbb", "at": seconds after the scene starts (0-4, on the word it belongs to), "anim": "pop"|"fade"|"slide"|"type"}.`;
   const text = await askClaude(prompt);
-  const m = text.match(/\[[\s\S]*\]/); if (!m) return res.status(502).json({ error: 'Claude did not return suggestions — try again' });
-  let list; try { list = JSON.parse(m[0]); } catch { return res.status(502).json({ error: 'Claude returned malformed suggestions — try again' }); }
+  let list; try { list = firstJSON(text, '['); } catch { return res.status(502).json({ error: 'Claude did not return usable suggestions — try again' }); }
   const ok = list.slice(0, 4).map((o) => ({ text: String(o.text || '').slice(0, 160), x: Math.min(100, Math.max(0, +o.x || 50)), y: Math.min(100, Math.max(0, +o.y || 50)),
     size: Math.min(220, Math.max(20, +o.size || 72)), look: LOOKS.includes(o.look) ? o.look : 'pill', anim: ANIMS.includes(o.anim) ? o.anim : 'pop',
     color: /^#[0-9a-f]{3,8}$/i.test(o.color) ? o.color : '#ffffff', bg: /^#[0-9a-f]{3,8}$/i.test(o.bg) ? o.bg : '#e63946', at: Math.min(10, Math.max(0, +o.at || 0.3)) }))
@@ -390,14 +412,14 @@ app.post('/api/generate', wrap((req, res) => {
       out = await runProc(j, 'claude', ['-p', prompt, '--output-format', 'json', '--allowedTools', 'WebSearch,WebFetch'], clean, () => {}); }
     catch (e) {
       const raw = e.output || ''; let msg = '';
-      try { msg = JSON.parse(raw.slice(raw.indexOf('{'))).result || ''; } catch {}
+      msg = claudeEnvelope(raw)?.result || '';
       if (/authenticat|oauth|log ?in|not logged/i.test(msg + raw))
         throw new Error('The Claude command-line tool is signed out. Open Terminal, run `claude`, type /login and sign in, then try again.');
       throw new Error(msg || e.message);
     }
-    let text = out; try { const r = JSON.parse(out); if (r.is_error) throw new Error(r.result); text = r.result ?? out; } catch (e) { if (e.message && !/JSON/.test(e.message)) throw e; }
-    const m = text.match(/\{[\s\S]*\}/); if (!m) throw new Error('Claude did not return a script');
-    const script = JSON.parse(m[0]); script.style = sty; script.handle = st.handle; script.series = script.series || st.series;
+    const env = claudeEnvelope(out); if (env?.is_error) throw new Error(env.result || 'Claude returned an error');
+    let script; try { script = firstJSON(env ? String(env.result ?? '') : out, '{'); } catch { throw new Error('Claude did not return a usable script — try again'); }
+    script.style = sty; script.handle = st.handle; script.series = script.series || st.series;
     validateScript(script);
     const wanted = SLUG.test(script.slug || '') ? script.slug : slugify(script.title?.replace(/#\w+/g, '') || topic);
     delete script.slug;
