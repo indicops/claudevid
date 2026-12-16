@@ -1,0 +1,71 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; background: #e9eef0; color: #0f2a3f; font-family: PopD; overflow: hidden; }
+    #s3-cam { position: absolute; inset: 0; transform-origin: 50% 40%; }
+    .hd { position: absolute; left: 120px; top: 312px; font-weight: 800; font-size: 96px; line-height: 1.12; white-space: nowrap; }
+    .hd .w { display: inline-block; opacity: 0; }
+    #s3-paisa { color: #b45309; }
+    .page { position: absolute; top: 470px; width: 350px; height: 360px; background: #f7f9fa; border: 6px solid #0f2a3f; }
+    #s3-pl { left: 165px; border-radius: 14px 0 0 14px; transform-origin: 100% 50%; }
+    #s3-pr { left: 509px; border-radius: 0 14px 14px 0; transform-origin: 0 50%; }
+    .page i { position: absolute; left: 34px; height: 14px; border-radius: 3px; background: #0f2a3f; opacity: 0.8; }
+    .page .t { position: absolute; left: 34px; top: 30px; font-weight: 800; font-size: 40px; line-height: 1.1; }
+    #s3-extra { position: absolute; left: 509px; top: 462px; width: 350px; height: 376px; border-radius: 0 14px 14px 0; background: #b45309; color: #e9eef0;
+      padding: 44px 0 0 36px; font-weight: 800; font-size: 58px; line-height: 1.16; opacity: 0; }
+    #s3-rail { position: absolute; left: 165px; top: 880px; width: 700px; height: 110px; opacity: 0; }
+    #s3-line { position: absolute; left: 0; top: 18px; width: 700px; height: 8px; background: #0f2a3f; transform-origin: 0 50%; }
+    #s3-rail .end { position: absolute; top: 40px; font-weight: 600; font-size: 38px; }
+    #s3-dot { position: absolute; left: 330px; top: 2px; width: 40px; height: 40px; border-radius: 50%; background: #e9eef0; border: 8px solid #0f2a3f; }
+    #s3-mid { position: absolute; left: 200px; width: 300px; top: 40px; text-align: center; font-weight: 800; font-size: 38px; color: #b45309; opacity: 0; }
+    .coin { position: absolute; left: 430px; width: 220px; height: 56px; border-radius: 50%; background: #b45309; border: 5px solid #7a3806;
+      color: #e9eef0; text-align: center; font-weight: 800; font-size: 32px; line-height: 44px; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1080" data-height="1920">
+    <div id="s3-cam">
+      <div class="hd"><span class="w" id="s3-w1">सबसे ज़रूरी:</span> <span class="w" id="s3-paisa">पैसा</span></div>
+      <div id="s3-pl" class="page"><div class="t">बजट<br>2026-27</div><i style="top:150px;width:240px"></i><i style="top:186px;width:200px"></i><i style="top:222px;width:260px"></i><i style="top:258px;width:170px"></i><i style="top:294px;width:220px"></i></div>
+      <div id="s3-pr" class="page"><i style="top:40px;width:250px"></i><i style="top:76px;width:190px"></i><i style="top:112px;width:270px"></i><i style="top:148px;width:210px"></i><i style="top:184px;width:240px"></i><i style="top:220px;width:160px"></i><i style="top:256px;width:230px"></i></div>
+      <div id="s3-extra" data-layout-allow-overlap>अनुपूरक<br>अनुदान<br>माँगें</div>
+      <div id="s3-rail">
+        <div id="s3-line"></div>
+        <div class="end" style="left:0">अप्रैल</div><div class="end" style="right:0">मार्च</div>
+        <div id="s3-dot"></div><div id="s3-mid">साल के बीच</div>
+      </div>
+      <div id="s3-c0" class="coin" style="top:984px">₹</div>
+      <div id="s3-c1" class="coin" style="top:954px">₹</div>
+      <div id="s3-c2" class="coin" style="top:924px">₹</div>
+      <div id="s3-c3" class="coin" style="top:894px">₹</div>
+      <div id="s3-c4" class="coin" style="top:864px">₹</div>
+      <div id="s3-c5" class="coin" style="top:834px">₹</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const coins = ['#s3-c0', '#s3-c1', '#s3-c2', '#s3-c3', '#s3-c4', '#s3-c5'];
+    // whip in from the right
+    tl.fromTo('#s3-cam', { x: 620, filter: 'blur(18px)' }, { x: 0, filter: 'blur(0px)', duration: 0.3, ease: 'power3.out' }, 0);
+    // the ledger opens from the spine
+    tl.fromTo(['#s3-pl', '#s3-pr'], { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'expo.out' }, 0.15);
+    // "सबसे" 15.32 (abs)
+    tl.fromTo('#s3-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power4.out' }, 0.72);
+    // "अनुपूरक" 16.57: the extra page slides in over the right page
+    tl.fromTo('#s3-extra', { opacity: 0, x: 600, rotation: 10 }, { opacity: 1, x: 0, rotation: -2, duration: 0.5, ease: 'expo.out' }, 1.9);
+    // "यानी" 18.29: the financial year rail; "बीच" 19.06 lights the middle
+    tl.fromTo('#s3-rail', { opacity: 0 }, { opacity: 1, duration: 0.1 }, 3.62);
+    tl.fromTo('#s3-line', { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'expo.out' }, 3.62);
+    tl.fromTo('#s3-dot', { backgroundColor: '#e9eef0', borderColor: '#0f2a3f', scale: 1 }, { backgroundColor: '#b45309', borderColor: '#b45309', scale: 1.25, duration: 0.2, ease: 'back.out(1.6)' }, 4.46);
+    tl.fromTo('#s3-mid', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power4.out' }, 4.03);
+    // rail leaves, the page steps back, coins stack on "अतिरिक्त" 19.85
+    tl.fromTo('#s3-rail', { opacity: 1, y: 0 }, { immediateRender: false, opacity: 0, y: 30, duration: 0.2, ease: 'power3.in' }, 5.12);
+    tl.fromTo('#s3-extra', { backgroundColor: '#b45309' }, { backgroundColor: '#7d8b95', duration: 0.25 }, 5.2);
+    tl.fromTo(coins, { opacity: 0, y: -320 }, { opacity: 1, y: 0, duration: 0.35, ease: 'expo.out', stagger: 0.06 }, 5.28);
+    // "पैसा" 20.34: the word lands + punch-in
+    tl.fromTo('#s3-paisa', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power4.out' }, 5.735);
+    tl.fromTo('#s3-cam', { scale: 1 }, { immediateRender: false, scale: 1.05, duration: 0.4, ease: 'power2.out' }, 5.735);
+    window.__timelines['s3'] = tl;
+  </script>
+</template>

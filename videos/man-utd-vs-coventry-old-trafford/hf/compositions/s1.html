@@ -1,0 +1,69 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #f4f1e8; font-family: PopD; overflow: hidden;
+      background: repeating-linear-gradient(90deg, #0b1f17 0 120px, #0d2419 120px 240px); }
+    #s1-cam { position: absolute; inset: 0; transform-origin: 540px 312px; }
+    #s1-stadium { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #s1-flood, #s1-redbeam { opacity: 0; }
+    #s1-tag { position: absolute; left: 120px; width: 768px; top: 312px; text-align: center; font-weight: 600; font-size: 46px; line-height: 1.2; }
+    #s1-cov { color: #6cc3f0; opacity: 0; display: inline-block; }
+    #s1-pl { opacity: 0; display: inline-block; }
+    #s1-25 { position: absolute; left: 120px; width: 768px; top: 400px; text-align: center; font-family: 'League Gothic'; font-size: 560px; line-height: 0.86; color: #f2c14e; transform-origin: 50% 60%; }
+    #s1-line { position: absolute; left: 120px; width: 768px; top: 880px; text-align: center; font-weight: 800; font-size: 96px; line-height: 1.15; }
+    #s1-back { color: #6cc3f0; display: inline-block; }
+    #s1-vs { position: absolute; left: 120px; width: 768px; top: 1000px; text-align: center; font-weight: 800; font-size: 54px; line-height: 1.2; color: #e0383e; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1080" data-height="1920">
+    <div id="s1-cam">
+      <!-- night stadium: two floodlight pylons, one stand, pitch below (decoration, may bleed) -->
+      <svg id="s1-stadium" viewBox="0 0 1080 1920" data-layout-ignore>
+        <defs>
+          <linearGradient id="s1-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1e8" stop-opacity="0.16"/><stop offset="1" stop-color="#f4f1e8" stop-opacity="0"/></linearGradient>
+          <linearGradient id="s1-rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0383e" stop-opacity="0.55"/><stop offset="1" stop-color="#e0383e" stop-opacity="0"/></linearGradient>
+        </defs>
+        <polygon points="40,630 110,630 640,1260 160,1260" fill="url(#s1-beam)"/>
+        <polygon points="970,630 1040,630 920,1260 440,1260" fill="url(#s1-beam)"/>
+        <polygon id="s1-redbeam" points="30,620 120,620 1080,1060 1080,1260 520,1260" fill="url(#s1-rb)"/>
+        <rect x="64" y="640" width="14" height="440" fill="#06130d"/><rect x="1002" y="640" width="14" height="440" fill="#06130d"/>
+        <rect x="14" y="562" width="114" height="72" fill="#06130d"/><rect x="952" y="562" width="114" height="72" fill="#06130d"/>
+        <g fill="#f4f1e8">
+          <circle cx="34" cy="580" r="7"/><circle cx="61" cy="580" r="7"/><circle cx="88" cy="580" r="7"/><circle cx="112" cy="580" r="7"/>
+          <circle cx="34" cy="614" r="7"/><circle cx="61" cy="614" r="7"/><circle cx="88" cy="614" r="7"/><circle cx="112" cy="614" r="7"/>
+          <circle cx="972" cy="580" r="7"/><circle cx="999" cy="580" r="7"/><circle cx="1026" cy="580" r="7"/><circle cx="1050" cy="580" r="7"/>
+          <circle cx="972" cy="614" r="7"/><circle cx="999" cy="614" r="7"/><circle cx="1026" cy="614" r="7"/><circle cx="1050" cy="614" r="7"/>
+        </g>
+        <polygon points="0,1072 1080,1072 1080,1104 0,1104" fill="#040c08"/>
+        <rect x="0" y="1104" width="1080" height="170" fill="#06130d"/>
+        <rect id="s1-flood" x="0" y="1104" width="1080" height="170" fill="#6cc3f0"/>
+        <g stroke="#f4f1e8" stroke-opacity="0.14" stroke-width="3"><line x1="0" y1="1150" x2="1080" y2="1150"/><line x1="0" y1="1196" x2="1080" y2="1196"/><line x1="0" y1="1240" x2="1080" y2="1240"/></g>
+        <polygon points="0,1274 1080,1274 1080,1920 0,1920" fill="#123826"/>
+        <g stroke="#f4f1e8" stroke-opacity="0.35" stroke-width="4" fill="none"><line x1="0" y1="1340" x2="1080" y2="1340"/><line x1="540" y1="1340" x2="540" y2="1920"/><circle cx="540" cy="1560" r="150"/></g>
+      </svg>
+      <div id="s1-tag"><span id="s1-cov">कोवेंट्री सिटी</span> <span id="s1-pl">· प्रीमियर लीग</span></div>
+      <div id="s1-25">25</div>
+      <div id="s1-line">साल बाद <span id="s1-back">वापसी!</span></div>
+      <div id="s1-vs">vs मैन यूनाइटेड</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // frame 0 is the hook: 25 + line already printed; the 25 settles from a slam
+    tl.fromTo('#s1-25', { scale: 1.06 }, { scale: 1, duration: 0.45, ease: 'expo.out' }, 0);
+    // कोवेंट्री (1.50), प्रीमियर लीग (2.13)
+    tl.fromTo('#s1-cov', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, ease: 'power4.out' }, 1.5);
+    tl.fromTo('#s1-pl', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, ease: 'power4.out' }, 2.13);
+    // वापसी (2.86): sky light floods the stand, one punch-in
+    tl.fromTo('#s1-flood', { opacity: 0 }, { opacity: 0.5, duration: 0.45, ease: 'power2.inOut' }, 2.86);
+    tl.fromTo('#s1-cam', { scale: 1 }, { scale: 1.06, duration: 0.4, ease: 'power2.out' }, 2.86);
+    // मैन यूनाइटेड (4.26): red beam crosses from the left pylon, the opponent prints
+    tl.fromTo('#s1-redbeam', { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 4.2);
+    tl.fromTo('#s1-vs', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 4.26);
+    // horizontal whip out (cut at its fastest frame)
+    tl.fromTo('#s1-cam', { x: 0, filter: 'blur(0px)' }, { immediateRender: false, x: -320, filter: 'blur(14px)', duration: 0.2, ease: 'power3.in' }, 5.544);
+    window.__timelines['s1'] = tl;
+  </script>
+</template>

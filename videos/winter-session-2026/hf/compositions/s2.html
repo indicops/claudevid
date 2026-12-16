@@ -1,0 +1,60 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; background: #e9eef0; color: #0f2a3f; font-family: PopD; overflow: hidden; }
+    #s2-cam { position: absolute; inset: 0; transform-origin: 50% 22%; }
+    .hd { position: absolute; left: 120px; top: 326px; font-weight: 800; font-size: 88px; line-height: 1.12; white-space: nowrap; }
+    .hd b { color: #b45309; font-weight: 800; }
+    .hd .w { display: inline-block; opacity: 0; }
+    #s2-h2 { opacity: 0; }
+    .wd { position: absolute; top: 440px; width: 104px; text-align: center; font-weight: 600; font-size: 34px; color: #5d7182; }
+    .day { position: absolute; width: 104px; height: 92px; border-radius: 10px; background: #d5dee3; padding: 10px 0 0 14px;
+      font-weight: 600; font-size: 40px; line-height: 1.1; color: #0f2a3f; opacity: 0; }
+    #s2-xmas { position: absolute; left: 120px; width: 768px; top: 996px; text-align: center; font-weight: 600; font-size: 42px; color: #5d7182; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1080" data-height="1920">
+    <div id="s2-cam">
+      <div id="s2-h1" class="hd"><span class="w" id="s2-w1"><b>21 से</b></span> <span class="w" id="s2-w2"><b>30</b></span> <span class="w" id="s2-w3">दिसंबर</span></div>
+      <div id="s2-h2" class="hd">करीब <b>7</b> दिन काम</div>
+      <div class="wd" style="left:120px">सो</div><div class="wd" style="left:230px">मं</div><div class="wd" style="left:340px">बु</div><div class="wd" style="left:450px">गु</div><div class="wd" style="left:560px">शु</div><div class="wd" style="left:670px">श</div><div class="wd" style="left:780px">र</div>
+      <div id="s2-d1" class="day" style="left:230px;top:500px">1</div><div id="s2-d2" class="day" style="left:340px;top:500px">2</div><div id="s2-d3" class="day" style="left:450px;top:500px">3</div><div id="s2-d4" class="day" style="left:560px;top:500px">4</div><div id="s2-d5" class="day" style="left:670px;top:500px">5</div><div id="s2-d6" class="day" style="left:780px;top:500px">6</div>
+      <div id="s2-d7" class="day" style="left:120px;top:598px">7</div><div id="s2-d8" class="day" style="left:230px;top:598px">8</div><div id="s2-d9" class="day" style="left:340px;top:598px">9</div><div id="s2-d10" class="day" style="left:450px;top:598px">10</div><div id="s2-d11" class="day" style="left:560px;top:598px">11</div><div id="s2-d12" class="day" style="left:670px;top:598px">12</div><div id="s2-d13" class="day" style="left:780px;top:598px">13</div>
+      <div id="s2-d14" class="day" style="left:120px;top:696px">14</div><div id="s2-d15" class="day" style="left:230px;top:696px">15</div><div id="s2-d16" class="day" style="left:340px;top:696px">16</div><div id="s2-d17" class="day" style="left:450px;top:696px">17</div><div id="s2-d18" class="day" style="left:560px;top:696px">18</div><div id="s2-d19" class="day" style="left:670px;top:696px">19</div><div id="s2-d20" class="day" style="left:780px;top:696px">20</div>
+      <div id="s2-d21" class="day" style="left:120px;top:794px">21</div><div id="s2-d22" class="day" style="left:230px;top:794px">22</div><div id="s2-d23" class="day" style="left:340px;top:794px">23</div><div id="s2-d24" class="day" style="left:450px;top:794px">24</div><div id="s2-d25" class="day" style="left:560px;top:794px">25</div><div id="s2-d26" class="day" style="left:670px;top:794px">26</div><div id="s2-d27" class="day" style="left:780px;top:794px">27</div>
+      <div id="s2-d28" class="day" style="left:120px;top:892px">28</div><div id="s2-d29" class="day" style="left:230px;top:892px">29</div><div id="s2-d30" class="day" style="left:340px;top:892px">30</div><div id="s2-d31" class="day" style="left:450px;top:892px">31</div>
+      <div id="s2-xmas">क्रिसमस की छुट्टियाँ</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const A = '#b45309', PAPER = '#e9eef0', INK = '#0f2a3f', CELL = '#d5dee3', GREY = '#a9b6bf';
+    const all = Array.from({ length: 31 }, (_, k) => '#s2-d' + (k + 1));
+    const span = [21, 22, 23, 24, 25, 26, 27, 28, 29, 30].map((d) => '#s2-d' + d);
+    const xmas = ['#s2-d25', '#s2-d26', '#s2-d27'];
+    const seven = [21, 22, 23, 24, 28, 29, 30].map((d) => '#s2-d' + d);
+    // the month prints under the frost (cells land row by row)
+    tl.fromTo(all, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out', stagger: 0.012 }, 0.05);
+    // "21 से" 5.57 · "तीस" 6.24 · "दिसंबर" 6.63 (abs) — and 21 → 30 light in sequence
+    [['#s2-w1', 0.43], ['#s2-w2', 1.103], ['#s2-w3', 1.486]].forEach(([sel, t]) =>
+      tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power4.out' }, t));
+    tl.fromTo(span, { backgroundColor: CELL, color: INK }, { immediateRender: false, backgroundColor: A, color: PAPER, duration: 0.12, stagger: 0.065 }, 0.45);
+    // "क्रिसमस" 8.96: 25–27 grey out and drop away
+    tl.fromTo(xmas, { backgroundColor: A }, { immediateRender: false, backgroundColor: GREY, duration: 0.15 }, 3.82);
+    tl.fromTo('#s2-xmas', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 3.9);
+    tl.fromTo(xmas, { y: 0, opacity: 1 }, { immediateRender: false, y: 90, opacity: 0, duration: 0.3, ease: 'power3.in', stagger: 0.06 }, 4.35);
+    tl.fromTo('#s2-xmas', { opacity: 1 }, { immediateRender: false, opacity: 0, duration: 0.25, ease: 'power3.in' }, 5.3);
+    // "कामकाज" 10.72: the seven working days pulse
+    tl.fromTo(seven, { scale: 1 }, { immediateRender: false, scale: 1.12, duration: 0.16, ease: 'power2.out', stagger: 0.05 }, 5.58);
+    tl.fromTo(seven, { scale: 1.12 }, { immediateRender: false, scale: 1, duration: 0.3, ease: 'power2.inOut', stagger: 0.05 }, 5.76);
+    // "सात" 12.77: header becomes the count + the scene's punch-in
+    tl.fromTo('#s2-h1', { opacity: 1 }, { opacity: 0, duration: 0.2, ease: 'power3.in' }, 7.42);
+    tl.fromTo('#s2-h2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 7.63);
+    tl.fromTo('#s2-cam', { scale: 1 }, { scale: 1.05, duration: 0.4, ease: 'power2.out' }, 7.63);
+    // horizontal whip out into S3
+    tl.fromTo('#s2-cam', { x: 0, filter: 'blur(0px)' }, { immediateRender: false, x: -620, filter: 'blur(18px)', duration: 0.3, ease: 'power3.in' }, 9.16);
+    window.__timelines['s2'] = tl;
+  </script>
+</template>

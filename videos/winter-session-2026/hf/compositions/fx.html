@@ -1,0 +1,40 @@
+<template>
+  <!-- Frost wipe (S1 night → S2 paper): paper-coloured hexagonal flakes close in from the edges, merge and cover
+       the frame at the cut (local 0.39 = abs 5.14), then shrink away to reveal the calendar.
+       Every frame is a pure function of one progress value (technique after the registry's halftone-dissolve). -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #fx-ice { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  </style>
+  <div id="root" data-composition-id="fx" data-width="1080" data-height="1920" data-layout-ignore>
+    <canvas id="fx-ice" width="1080" height="1920"></canvas>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const g = document.getElementById('fx-ice').getContext('2d');
+    const PITCH = 40, COLS = Math.ceil(1080 / PITCH) + 1, ROWS = Math.ceil(1920 / PITCH) + 1;
+    let s = 0x5be1c0de >>> 0; const rnd = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    // threshold: edges first (like frost on a window), seeded scatter
+    const thr = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const dx = Math.abs(c * PITCH - 540) / 540, dy = Math.abs(r * PITCH - 960) / 960;
+      thr.push(0.55 * (1 - Math.max(dx, dy)) + 0.45 * rnd());
+    }
+    const MAXR = PITCH * 0.82;
+    function hex(x, y, rad) { g.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; g[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rad, y + Math.sin(a) * rad); } g.closePath(); g.fill(); }
+    function paint(p) {
+      g.clearRect(0, 0, 1080, 1920); if (p <= 0) return;
+      g.fillStyle = '#e9eef0'; let k = 0;
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++, k++) {
+        const local = Math.min(1, Math.max(0, (p * 1.45 - thr[k]) / 0.45)); if (local <= 0) continue;
+        hex(c * PITCH + (r % 2 ? PITCH / 2 : 0), r * PITCH, local * MAXR);
+      }
+    }
+    // one proxy per tween (close, then open) so neither depends on the other's from-state
+    const closeP = { p: 0 }, openP = { p: 1 };
+    paint(0);
+    tl.fromTo(closeP, { p: 0 }, { p: 1, duration: 0.36, ease: 'power2.in', onUpdate: () => paint(closeP.p) }, 0.03);
+    tl.fromTo(openP, { p: 1 }, { immediateRender: false, p: 0, duration: 0.45, ease: 'power2.out', onUpdate: () => paint(openP.p) }, 0.4);
+    window.__timelines['fx'] = tl;
+  </script>
+</template>

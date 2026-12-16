@@ -1,0 +1,73 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #10241a; font-family: PopD; overflow: hidden; }
+    #s4-bg { position: absolute; inset: 0; background: #efe8da; }
+    #s4-head { position: absolute; left: 120px; width: 768px; top: 312px; text-align: center; font-weight: 800; font-size: 80px; line-height: 1.15; opacity: 0; }
+    #s4-gold { color: #1f7fb8; }
+    #s4-blab { position: absolute; left: 120px; width: 768px; top: 552px; text-align: center; font-weight: 600; font-size: 44px; line-height: 1.2; opacity: 0; }
+    #s4-br { position: absolute; left: 190px; top: 618px; width: 630px; height: 26px; border: 6px solid #1f7fb8; border-bottom: none; clip-path: inset(0 100% 0 0); }
+    .bar { position: absolute; top: 720px; height: 8px; background: #10241a; }
+    #s4-ra { left: 190px; width: 371px; clip-path: inset(-30px 100% -130px 0); }
+    #s4-rb { left: 561px; width: 259px; transform-origin: 0 50%; clip-path: inset(-30px 100% -130px 0); }
+    .tick { position: absolute; top: -14px; width: 8px; height: 36px; background: #10241a; }
+    .yr { position: absolute; top: 30px; width: 120px; text-align: center; font-family: 'League Gothic'; font-size: 60px; line-height: 1; }
+    #s4-t01, #s4-y01, #s4-y67 { opacity: 0; }
+    #s4-dot { position: absolute; left: 546px; top: 710px; width: 30px; height: 30px; border-radius: 50%; background: #1f7fb8; opacity: 0; }
+    #s4-y87 { position: absolute; left: 501px; top: 750px; width: 120px; text-align: center; font-family: 'League Gothic'; font-size: 60px; line-height: 1; color: #1f7fb8; opacity: 0; }
+    #s4-row { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #s4-cup { position: absolute; left: 200px; top: 838px; width: 120px; height: 156px; opacity: 0; }
+    #s4-1987 { position: absolute; left: 350px; top: 826px; font-family: 'League Gothic'; font-size: 200px; line-height: 0.86; color: #1f7fb8; opacity: 0; }
+    #s4-fa { position: absolute; left: 120px; width: 768px; top: 1004px; text-align: center; font-weight: 800; font-size: 50px; line-height: 1.2; opacity: 0; }
+    #s4-stampbox { position: absolute; left: 120px; width: 768px; top: 860px; text-align: center; }
+    #s4-stamp { display: inline-block; border: 7px solid #b3242a; border-radius: 14px; padding: 6px 34px 0; color: #b3242a; font-weight: 800; font-size: 78px; line-height: 1.25; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1080" data-height="1920">
+    <div id="s4-bg" data-layout-ignore></div>
+    <div id="s4-head">कोवेंट्री का<br><span id="s4-gold">सुनहरा दौर</span></div>
+    <div id="s4-blab">34 साल टॉप लीग में</div>
+    <div id="s4-br" data-layout-ignore></div>
+    <div id="s4-ra" class="bar" data-layout-allow-overflow><div class="tick" style="left:0"></div></div>
+    <div id="s4-y67" class="yr" style="left:130px;top:750px">1967</div>
+    <div id="s4-rb" class="bar" data-layout-allow-overflow><div class="tick" id="s4-t01" style="left:251px"></div></div>
+    <div class="yr" id="s4-y01" style="left:756px;top:654px">2001</div>
+    <div id="s4-dot" data-layout-ignore></div>
+    <div id="s4-y87">1987</div>
+    <div id="s4-row">
+      <svg id="s4-cup" viewBox="0 0 100 130"><path d="M24 8H76V40C76 62 62 72 50 72C38 72 24 62 24 40Z" fill="#1f7fb8"/><path d="M24 14C4 12 4 48 26 50M76 14C96 12 96 48 74 50" fill="none" stroke="#1f7fb8" stroke-width="7"/><path d="M45 72h10v26H45zM30 98h40v12H30zM24 110h52v14H24z" fill="#1f7fb8"/></svg>
+      <div id="s4-1987">1987</div>
+      <div id="s4-fa">FA कप चैंपियन</div>
+    </div>
+    <div id="s4-stampbox"><div id="s4-stamp">2001: बाहर</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // colour flood: maroon ground → programme paper (the scene's content keeps its place)
+    tl.fromTo('#s4-bg', { backgroundColor: '#2a0d10' }, { backgroundColor: '#efe8da', duration: 0.3, ease: 'power2.inOut' }, 0);
+    tl.fromTo('#s4-head', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 0.12);
+    // चौंतीस (0.55): the rule draws 1967 → 2001
+    tl.fromTo('#s4-ra', { clipPath: 'inset(-30px 100% -130px 0px)' }, { clipPath: 'inset(-30px 0% -130px 0px)', duration: 0.55, ease: 'power2.in' }, 0.55);
+    tl.fromTo('#s4-y67', { opacity: 0 }, { opacity: 1, duration: 0.15, ease: 'power2.out' }, 0.55);
+    tl.fromTo('#s4-rb', { clipPath: 'inset(-30px 100% -130px 0px)' }, { clipPath: 'inset(-30px 0% -130px 0px)', duration: 0.45, ease: 'power2.out' }, 1.1);
+    // साल / टॉप (0.95 / 1.22): bracket + label
+    tl.fromTo('#s4-br', { clipPath: 'inset(0px 100% 0px 0px)' }, { clipPath: 'inset(0px 0% 0px 0px)', duration: 0.6, ease: 'expo.out' }, 0.95);
+    tl.fromTo('#s4-blab', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 1.22);
+    // उन्नीस सौ सत्तासी (2.35): the 1987 tick lights, the cup flashes, the year prints
+    tl.fromTo('#s4-dot', { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.6)' }, 2.35);
+    tl.fromTo('#s4-y87', { opacity: 0 }, { opacity: 1, duration: 0.15, ease: 'power2.out' }, 2.35);
+    tl.fromTo('#s4-cup', { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.32, ease: 'back.out(1.6)' }, 2.38);
+    tl.fromTo('#s4-1987', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 2.5);
+    // एफ़ए कप (3.72)
+    tl.fromTo('#s4-fa', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 3.72);
+    // दो हज़ार एक (5.39): the 2001 tick and year
+    tl.fromTo(['#s4-t01', '#s4-y01'], { opacity: 0 }, { opacity: 1, duration: 0.15, ease: 'power2.out' }, 5.39);
+    // बाहर (6.28): the 1987→2001 end of the line snaps downward, the 1987 row leaves, the stamp lands
+    tl.fromTo('#s4-rb', { rotation: 0, backgroundColor: '#10241a' }, { immediateRender: false, rotation: 14, backgroundColor: '#b3242a', duration: 0.22, ease: 'power3.in' }, 6.2);
+    tl.fromTo('#s4-row', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.16, ease: 'power3.in' }, 6.12);
+    tl.fromTo('#s4-stamp', { opacity: 0, scale: 1.35, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.32, ease: 'back.out(1.6)' }, 6.3);
+    window.__timelines['s4'] = tl;
+  </script>
+</template>

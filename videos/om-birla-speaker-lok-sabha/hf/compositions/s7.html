@@ -1,0 +1,69 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #0e4536; font-family: PopD; }
+    #s7-iris { position: absolute; inset: 0; background: #f2ecdf; clip-path: circle(0px at 818px 854px); }
+    #s7-cam { position: absolute; inset: 0; transform-origin: 504px 660px; }
+    #s7-seats { position: absolute; left: 0; top: 0; width: 1080px; height: 1200px; overflow: visible; }
+    #s7-seats circle { fill: #0e4536; stroke: #0e4536; stroke-width: 2.5; stroke-opacity: 0.45; }
+    #s7-chair { position: absolute; left: 419px; top: 452px; width: 170px; height: 204px; overflow: visible; }
+    #s7-chair path, #s7-chair circle { fill: none; stroke: #0e4536; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+    #s7-chair .med { stroke: #a06a10; }
+    .t { position: absolute; white-space: nowrap; }
+    .c { left: 120px; width: 768px; text-align: center; }
+    #s7-head { top: 312px; font-weight: 800; font-size: 100px; line-height: 1.15; }
+    #s7-handle { top: 892px; font-weight: 600; font-size: 50px; opacity: 0; }
+    #s7-sub { left: 194px; top: 978px; width: 620px; height: 124px; border: 8px solid #a06a10; border-radius: 18px; text-align: center;
+      font-weight: 800; font-size: 72px; line-height: 112px; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s7" data-width="1080" data-height="1920">
+    <div id="s7-iris">
+      <div id="s7-cam">
+        <svg id="s7-seats" viewBox="0 0 1080 1200" data-layout-ignore></svg>
+        <svg id="s7-chair" viewBox="0 0 200 240">
+          <path d="M45 160 L45 75 Q45 12 100 12 Q155 12 155 75 L155 160" />
+          <circle class="med" cx="100" cy="72" r="24" />
+          <path d="M18 160 L182 160" />
+          <path d="M18 160 L18 118 L45 118 M182 160 L182 118 L155 118" />
+          <path d="M32 160 L32 232 M168 160 L168 232" />
+        </svg>
+      </div>
+      <div id="s7-head" class="t c">पूरे सदन की कुर्सी</div>
+      <div id="s7-handle" class="t c">@Indicopstube</div>
+      <div id="s7-sub" class="t">सब्सक्राइब करें</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // same chamber as S1: 543 seats on 9 arcs around the chair
+      const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('s7-seats');
+      const CX = 504, CY = 660, ROWS = 9, R0 = 160, DR = 38, A0 = -10, A1 = 190;
+      const radii = Array.from({ length: ROWS }, (_, i) => R0 + i * DR), sum = radii.reduce((a, b) => a + b, 0);
+      const counts = radii.map((r) => Math.round((543 * r) / sum)); counts[ROWS - 1] += 543 - counts.reduce((a, b) => a + b, 0);
+      radii.forEach((r, i) => { for (let k = 0; k < counts[i]; k++) {
+        const deg = A0 + ((A1 - A0) * k) / (counts[i] - 1), a = (deg * Math.PI) / 180, c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', (CX + r * Math.cos(a)).toFixed(1)); c.setAttribute('cy', (CY + r * Math.sin(a)).toFixed(1)); c.setAttribute('r', '7');
+        if (deg >= 128) c.classList.add('wedge');
+        svg.appendChild(c);
+      } });
+    })();
+    const O = 0.4; // this host starts 0.4 s before the scene's first word, for the iris
+    const tl = gsap.timeline({ paused: true });
+    // iris opens from the end of S6's gauge
+    tl.fromTo('#s7-iris', { clipPath: 'circle(0px at 818px 854px)' }, { clipPath: 'circle(1700px at 818px 854px)', duration: 0.34, ease: 'power2.in' }, 0.04);
+    // "एक दल" 1.23 — one block of seats greys out; "नहीं" 1.82 — it rejoins
+    tl.fromTo('#s7-seats .wedge', { fill: '#0e4536' }, { fill: '#8d948f', duration: 0.2, ease: 'none', stagger: 0.0008 }, O + 1.2);
+    tl.fromTo('#s7-seats .wedge', { fill: '#8d948f' }, { immediateRender: false, fill: '#0e4536', duration: 0.15, ease: 'none' }, O + 1.82);
+    // "पूरे सदन" 2.08 — every seat turns gold from the chair outward
+    tl.fromTo('#s7-seats circle', { fill: '#0e4536' }, { immediateRender: false, fill: '#a06a10', duration: 0.18, ease: 'none', stagger: 0.0014 }, O + 2.08);
+    // "लोकतंत्र" 3.60 — the chamber rises and makes room for the call to action
+    tl.fromTo('#s7-head', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.2, ease: 'power3.in' }, O + 3.5);
+    tl.fromTo('#s7-cam', { scale: 1, y: 0 }, { scale: 0.7, y: -150, duration: 0.8, ease: 'power2.inOut' }, O + 3.55);
+    tl.fromTo('#s7-handle', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, O + 4.45);
+    tl.fromTo('#s7-sub', { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.32, ease: 'back.out(1.6)' }, O + 5.7);
+    window.__timelines['s7'] = tl;
+  </script>
+</template>

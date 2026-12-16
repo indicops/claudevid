@@ -1,0 +1,58 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; background: #e9eef0; color: #0f2a3f; font-family: PopD; overflow: hidden; }
+    #s5-cam { position: absolute; inset: 0; transform-origin: 50% 40%; }
+    .rod { position: absolute; left: 160px; width: 760px; height: 32px; border-radius: 16px; background: #0f2a3f; }
+    #s5-rodt { top: 330px; }
+    #s5-rodb { top: 350px; }
+    #s5-sheet { position: absolute; left: 190px; top: 350px; width: 700px; height: 690px; background: #f7f9fa; border: 6px solid #0f2a3f; border-top: none; transform-origin: 50% 0; }
+    #s5-title { position: absolute; left: 240px; top: 392px; font-weight: 800; font-size: 80px; line-height: 1.12; white-space: nowrap; opacity: 0; }
+    #s5-suchi { color: #b45309; }
+    .row { position: absolute; left: 240px; width: 600px; height: 90px; opacity: 0; }
+    .row .n { position: absolute; left: 0; top: 10px; font-weight: 800; font-size: 50px; }
+    .row i { position: absolute; left: 76px; top: 34px; width: 380px; height: 30px; border-radius: 6px; background: #a9b6bf; }
+    .row .q { position: absolute; left: 500px; top: -6px; font-weight: 800; font-size: 80px; line-height: 1.12; color: #5d7182; }
+    #s5-stamp { position: absolute; left: 470px; top: 800px; padding: 6px 30px 0; border: 10px solid #b45309; border-radius: 18px; color: #b45309;
+      font-weight: 800; font-size: 100px; line-height: 1.12; mix-blend-mode: multiply; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1080" data-height="1920">
+    <div id="s5-cam">
+      <div id="s5-sheet"></div>
+      <div id="s5-rodb" class="rod"></div>
+      <div id="s5-rodt" class="rod"></div>
+      <div id="s5-title">बिलों की <span id="s5-suchi">सूची</span></div>
+      <div id="s5-r1" class="row" style="top:540px"><div class="n">1.</div><i></i><div class="q" id="s5-q1">?</div></div>
+      <div id="s5-r2" class="row" style="top:650px"><div class="n">2.</div><i style="width:320px"></i><div class="q" id="s5-q2">?</div></div>
+      <div id="s5-r3" class="row" style="top:760px"><div class="n">3.</div><i style="width:360px"></i><div class="q" id="s5-q3">?</div></div>
+      <div id="s5-r4" class="row" style="top:870px"><div class="n">4.</div><i style="width:300px"></i><div class="q" id="s5-q4">?</div></div>
+      <div id="s5-stamp">जल्द</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const qs = ['#s5-q1', '#s5-q2', '#s5-q3', '#s5-q4'];
+    // blur swap in
+    tl.fromTo('#s5-cam', { opacity: 0, filter: 'blur(20px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.3, ease: 'power2.out' }, 0);
+    // the scroll unrolls; the bottom rod travels with it
+    tl.fromTo('#s5-sheet', { scaleY: 0 }, { scaleY: 1, duration: 0.8, ease: 'expo.out' }, 0.1);
+    tl.fromTo('#s5-rodb', { y: 0 }, { y: 690, duration: 0.8, ease: 'expo.out' }, 0.1);
+    // "बिलों की … सूची" 30.45–31.5 (abs)
+    tl.fromTo('#s5-title', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 0.3);
+    tl.fromTo(['#s5-r1', '#s5-r2', '#s5-r3', '#s5-r4'], { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: 'expo.out', stagger: 0.08 }, 0.6);
+    // "जारी" 32.17: the stamp lands (the title hands over the accent)
+    tl.fromTo('#s5-suchi', { color: '#b45309' }, { color: '#0f2a3f', duration: 0.15 }, 1.55);
+    tl.fromTo('#s5-stamp', { opacity: 0, scale: 1.35, rotation: -10 }, { opacity: 1, scale: 1, rotation: -10, duration: 0.32, ease: 'back.out(1.6)' }, 1.718);
+    // "सूची आते" 33.5: the question marks hop
+    tl.fromTo(qs, { y: 0 }, { y: -24, duration: 0.16, ease: 'power2.out', stagger: 0.07 }, 3.04);
+    tl.fromTo(qs, { y: -24 }, { immediateRender: false, y: 0, duration: 0.24, ease: 'power2.in', stagger: 0.07 }, 3.2);
+    // "कौन" 35.17: they turn amber, the stamp steps back; "कानून" 35.59 punch-in
+    tl.fromTo('#s5-stamp', { opacity: 1 }, { immediateRender: false, opacity: 0.35, duration: 0.2 }, 4.6);
+    tl.fromTo(qs, { color: '#5d7182', scale: 1 }, { color: '#b45309', scale: 1.15, duration: 0.2, ease: 'back.out(1.6)', stagger: 0.05 }, 4.714);
+    tl.fromTo('#s5-cam', { scale: 1 }, { immediateRender: false, scale: 1.05, duration: 0.4, ease: 'power2.out' }, 5.13);
+    // vertical whip out into S6
+    tl.fromTo('#s5-cam', { y: 0 }, { immediateRender: false, y: -620, filter: 'blur(18px)', duration: 0.3, ease: 'power3.in' }, 6.33);
+    window.__timelines['s5'] = tl;
+  </script>
+</template>

@@ -1,0 +1,72 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #0e4536; font-family: PopD; background: #f2ecdf; }
+    #s5-all { position: absolute; inset: 0; }
+    .t { position: absolute; white-space: nowrap; }
+    .c { left: 120px; width: 768px; text-align: center; }
+    #s5-head { top: 312px; font-weight: 800; font-size: 78px; line-height: 1.15; }
+    #s5-oldlab { top: 438px; font-weight: 600; font-size: 46px; opacity: 0; }
+    .slot { position: absolute; left: 144px; width: 720px; height: 100px; }
+    #s5-o1, #s5-n1 { top: 530px; } #s5-o2, #s5-n2 { top: 650px; } #s5-o3, #s5-n3 { top: 770px; }
+    #s5-o1 { transform: rotate(-2deg); } #s5-o2 { transform: rotate(1.5deg); } #s5-o3 { transform: rotate(-1deg); }
+    .oldin { position: absolute; inset: 0; opacity: 0; }
+    .strip { position: absolute; top: 0; width: 120px; height: 100px; overflow: hidden; }
+    .face { position: absolute; top: 0; width: 720px; height: 100px; background: #cdb98f; border: 5px solid #6b5630; border-radius: 6px;
+      color: #3f3118; font-weight: 800; font-size: 46px; line-height: 90px; text-align: center; }
+    .face::before { content: ''; position: absolute; left: 34px; top: 10px; bottom: 10px; width: 8px; background: #6b5630; opacity: 0.55; }
+    .new { background: #0e4536; border-radius: 8px; color: #f2ecdf; font-weight: 800; font-size: 44px; line-height: 100px; text-align: center; opacity: 0; }
+    .new::before { content: ''; position: absolute; left: 30px; top: 14px; bottom: 14px; width: 8px; background: #e0b04a; }
+    #s5-n1 span { color: #e0b04a; }
+    #s5-three { top: 905px; font-weight: 800; font-size: 96px; line-height: 1.15; opacity: 0; }
+    #s5-three b { color: #a06a10; font-weight: 800; }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1080" data-height="1920">
+    <div id="s5-all">
+      <div id="s5-head" class="t c">नए आपराधिक क़ानून</div>
+      <div id="s5-oldlab" class="t c">अंग्रेज़ों के ज़माने के क़ानून</div>
+      <div id="s5-o1" class="slot"><div class="oldin" data-layout-ignore data-label="IPC"></div></div>
+      <div id="s5-o2" class="slot"><div class="oldin" data-layout-ignore data-label="CrPC"></div></div>
+      <div id="s5-o3" class="slot"><div class="oldin" data-layout-ignore data-label="Evidence Act"></div></div>
+      <div id="s5-n1" class="slot new"><span>भारतीय न्याय संहिता</span></div>
+      <div id="s5-n2" class="slot new">भारतीय नागरिक सुरक्षा संहिता</div>
+      <div id="s5-n3" class="slot new">भारतीय साक्ष्य अधिनियम</div>
+      <div id="s5-three" class="t c"><b>3</b> नए क़ानून</div>
+    </div>
+  </div>
+  <script>
+    // each old volume is six strips of one printed face, so it can tear apart
+    document.querySelectorAll('#s5-all .oldin').forEach((el) => {
+      for (let i = 0; i < 6; i++) {
+        const s = document.createElement('div'); s.className = 'strip'; s.style.left = i * 120 + 'px';
+        const f = document.createElement('div'); f.className = 'face'; f.style.left = -i * 120 + 'px'; f.textContent = el.dataset.label;
+        s.appendChild(f); el.appendChild(s);
+      }
+    });
+    let seed = 0x51f15e >>> 0; const rnd = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const tl = gsap.timeline({ paused: true });
+    // blur swap in from S4
+    tl.fromTo('#s5-head', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 0);
+    // "अंग्रेज़ों के ज़माने" 1.09 — three yellowed volumes drop onto the stack
+    tl.fromTo('#s5-oldlab', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 1.09);
+    tl.fromTo('#s5-all .oldin', { opacity: 0, y: -70 }, { opacity: 1, y: 0, duration: 0.55, ease: 'expo.out', stagger: 0.12 }, 1.15);
+    // "जगह" 3.48 — they tear into strips and blow away to the left
+    tl.fromTo('#s5-oldlab', { opacity: 1, filter: 'blur(0px)' }, { immediateRender: false, opacity: 0, filter: 'blur(8px)', duration: 0.2, ease: 'power3.in' }, 3.4);
+    document.querySelectorAll('#s5-all .strip').forEach((s, k) => {
+      tl.fromTo(s, { x: 0, y: 0, rotation: 0, opacity: 1 },
+        { x: -760 - 260 * rnd(), y: -140 + 220 * rnd(), rotation: -40 + 70 * rnd(), opacity: 0, duration: 0.6 + 0.2 * rnd(), ease: 'power3.in' }, 3.42 + 0.02 * (17 - k) * rnd());
+    });
+    // "भारतीय न्याय संहिता" 4.20 — the first new volume lands in the top slot
+    tl.fromTo('#s5-n1', { opacity: 0, y: -70 }, { opacity: 1, y: 0, duration: 0.55, ease: 'expo.out' }, 4.2);
+    // "तीन" 5.94 — the other two; "नए" 6.29 the count
+    tl.fromTo(['#s5-n2', '#s5-n3'], { opacity: 0, y: -70 }, { opacity: 1, y: 0, duration: 0.55, ease: 'expo.out', stagger: 0.12 }, 5.9);
+    tl.fromTo('#s5-n1 span', { color: '#e0b04a' }, { immediateRender: false, color: '#f2ecdf', duration: 0.2 }, 6.2);
+    tl.fromTo('#s5-three', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 6.29);
+    // whip left into S6
+    tl.fromTo('#s5-all', { x: 0, filter: 'blur(0px)' }, { x: -720, filter: 'blur(18px)', duration: 0.3, ease: 'power3.in' }, 7.9);
+    window.__timelines['s5'] = tl;
+  </script>
+</template>

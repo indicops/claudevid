@@ -1,0 +1,90 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #0e4536; font-family: PopD; background: #f2ecdf; }
+    #s6-all, .beat { position: absolute; inset: 0; }
+    .t { position: absolute; white-space: nowrap; }
+    .c { left: 120px; width: 768px; text-align: center; }
+    /* beat A: the second election */
+    #s6-date { top: 322px; font-family: 'League Gothic'; font-size: 190px; line-height: 0.95; color: #a06a10; }
+    #s6-date span { display: inline-block; opacity: 0; }
+    #s6-chair { position: absolute; left: 419px; top: 562px; width: 170px; height: 204px; overflow: visible; }
+    #s6-chair path, #s6-chair circle { fill: none; stroke: #0e4536; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    #s6-badge { position: absolute; left: 566px; top: 530px; width: 104px; height: 104px; border-radius: 50%; background: #a06a10; color: #f2ecdf;
+      font-family: 'League Gothic'; font-size: 86px; line-height: 108px; text-align: center; opacity: 0; }
+    #s6-again { top: 790px; font-weight: 800; font-size: 64px; line-height: 1.2; opacity: 0; }
+    /* beat B: the two names */
+    #s6-blab { top: 320px; font-weight: 600; font-size: 46px; opacity: 0; }
+    .plate { position: absolute; left: 120px; width: 768px; height: 150px; border: 6px solid #0e4536; border-radius: 10px; background: #f2ecdf;
+      padding-left: 44px; font-weight: 800; font-size: 74px; line-height: 140px; opacity: 0; }
+    #s6-p1 { top: 410px; } #s6-p2 { top: 600px; }
+    #s6-stamp { left: 560px; top: 700px; padding: 4px 22px 0; border: 7px solid #a06a10; border-radius: 14px; color: #a06a10; background: #f2ecdf;
+      font-weight: 800; font-size: 62px; line-height: 1.25; opacity: 0; }
+    /* beat C: Budget Session 2026 */
+    #s6-ctitle { top: 312px; font-weight: 800; font-size: 96px; line-height: 1.15; }
+    #s6-ctitle span { display: inline-block; opacity: 0; }
+    #s6-pct { left: 120px; top: 440px; font-family: 'League Gothic'; font-size: 300px; line-height: 0.95; color: #a06a10; opacity: 0; }
+    #s6-klab { left: 120px; top: 752px; font-weight: 600; font-size: 46px; opacity: 0; }
+    #s6-track { position: absolute; left: 120px; top: 826px; width: 768px; height: 56px; border: 5px solid #0e4536; border-radius: 6px; opacity: 0; }
+    #s6-fill { position: absolute; left: 5px; top: 5px; width: 745px; height: 36px; background: #a06a10; border-radius: 2px; transform-origin: 0 50%; }
+  </style>
+  <div id="root" data-composition-id="s6" data-width="1080" data-height="1920">
+    <div id="s6-all">
+      <div id="s6-a" class="beat">
+        <div id="s6-date" class="t c"><span>26</span><span>.</span><span>06</span><span>.</span><span>2024</span></div>
+        <svg id="s6-chair" viewBox="0 0 200 240">
+          <path pathLength="1" d="M45 160 L45 75 Q45 12 100 12 Q155 12 155 75 L155 160" />
+          <circle pathLength="1" cx="100" cy="72" r="24" />
+          <path pathLength="1" d="M18 160 L182 160" />
+          <path pathLength="1" d="M18 160 L18 118 L45 118 M182 160 L182 118 L155 118" />
+          <path pathLength="1" d="M32 160 L32 232 M168 160 L168 232" />
+        </svg>
+        <div id="s6-badge">2</div>
+        <div id="s6-again" class="t c">दोबारा अध्यक्ष चुने गए</div>
+      </div>
+      <div id="s6-b" class="beat">
+        <div id="s6-blab" class="t c">दोबारा चुने गए अध्यक्ष</div>
+        <div id="s6-p1" class="plate">बलराम जाखड़</div>
+        <div id="s6-p2" class="plate">ओम बिरला</div>
+        <div id="s6-stamp" class="t">दूसरे</div>
+      </div>
+      <div id="s6-c" class="beat">
+        <div id="s6-ctitle" class="t c"><span>बजट सत्र</span> <span>2026</span></div>
+        <div id="s6-pct" class="t">93%</div>
+        <div id="s6-klab" class="t">लोकसभा का कामकाज</div>
+        <div id="s6-track"><div id="s6-fill"></div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const blurIn = (sel, at, d = 0.18) => tl.fromTo(sel, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: d, ease: 'power4.out' }, at);
+    // arrives from the right, blurred, matching S5's whip left
+    tl.fromTo('#s6-all', { x: 700, filter: 'blur(18px)' }, { x: 0, filter: 'blur(0px)', duration: 0.42, ease: 'expo.out' }, 0);
+    // "छब्बीस जून दो हज़ार चौबीस" 0.0–1.58 — the date prints as it is said
+    const D = [0.02, 0.5, 0.59, 0.85, 0.89];
+    document.querySelectorAll('#s6-date span').forEach((el, k) => blurIn(el, D[k], 0.15));
+    tl.fromTo('#s6-chair path, #s6-chair circle', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'expo.out', stagger: 0.06 }, 1.7);
+    // "दोबारा" 2.82 — the chair gets its "2"; the focus moves from the date to the badge
+    tl.fromTo('#s6-date', { color: '#a06a10' }, { immediateRender: false, color: '#0e4536', duration: 0.2 }, 2.7);
+    tl.fromTo('#s6-badge', { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.6)' }, 2.82);
+    blurIn('#s6-again', 3.0);
+    tl.fromTo('#s6-a', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 5.22);
+    // "बलराम जाखड़" 5.46; "वे" 7.86 the second plate; "दूसरे" 8.10 the stamp
+    blurIn('#s6-blab', 5.42);
+    blurIn('#s6-p1', 5.46);
+    blurIn('#s6-p2', 7.86);
+    tl.fromTo('#s6-stamp', { opacity: 0, scale: 1.35, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.3, ease: 'back.out(1.6)' }, 8.1);
+    tl.fromTo('#s6-b', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power3.in' }, 9.44);
+    // "दो हज़ार छब्बीस" 9.66 the year; "बजट सत्र" 10.95; "लोकसभा" 12.18 the gauge; "तिरानवे" 13.00 — 93%
+    blurIn('#s6-ctitle span:nth-child(2)', 9.66);
+    blurIn('#s6-ctitle span:nth-child(1)', 10.95);
+    tl.fromTo(['#s6-klab', '#s6-track'], { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out', stagger: 0.06 }, 12.18);
+    tl.fromTo('#s6-fill', { scaleX: 0 }, { scaleX: 0.93, duration: 0.8, ease: 'power2.inOut' }, 12.22);
+    tl.fromTo('#s6-pct', { opacity: 0, scale: 1.3, transformOrigin: '0% 50%' }, { opacity: 1, scale: 1, duration: 0.35, ease: 'expo.out' }, 13.0);
+    window.__timelines['s6'] = tl;
+  </script>
+</template>

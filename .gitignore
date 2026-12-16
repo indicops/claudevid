@@ -11,3 +11,7 @@ videos/*/hf/.hyperframes/
 videos/*/hf/renders/
 videos/*/hf/node_modules/
 assets/music-previews/
+
+# user-uploaded scene media (large, personal) and channel reports
+videos/*/media/
+/out/

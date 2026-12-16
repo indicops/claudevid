@@ -1,0 +1,48 @@
+{
+  "style": "cinematic",
+  "series": "संसद की कहानी",
+  "handle": "@Indicopstube",
+  "voice": "Lekha",
+  "rate": 175,
+  "title": "test",
+  "thumbnailText": "test",
+  "scenes": [
+    {
+      "headline": "पहला <b>सीन</b>",
+      "narration": "यहाँ अपना पहला वाक्य लिखें।",
+      "characters": [
+        "👩🏽‍💼"
+      ],
+      "icons": [],
+      "media": {
+        "src": "media/final.mp4",
+        "kind": "video",
+        "layout": "full"
+      },
+      "overlays": [
+        {
+          "text": "नया टेक्स्ट",
+          "x": 50,
+          "y": 45,
+          "size": 72,
+          "look": "sticker",
+          "color": "#ffffff",
+          "bg": "#e63946",
+          "at": 0.5,
+          "anim": "pop"
+        }
+      ],
+      "sfx": "Aayega kya",
+      "stat": {
+        "big": "",
+        "label": ""
+      }
+    }
+  ],
+  "description": "\n\nयह वीडियो AI टूल्स (स्क्रिप्ट और आवाज़) की मदद से बनाया गया है।",
+  "tags": [],
+  "hashtags": [
+    "#shorts"
+  ],
+  "musicWorld": "lofi"
+}

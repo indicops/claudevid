@@ -1,0 +1,82 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #0e4536; font-family: PopD; background: #f2ecdf; }
+    #s2-all { position: absolute; inset: 0; }
+    #s2-cam { position: absolute; inset: 0; transform-origin: 790px 500px; }
+    #s2-map { position: absolute; left: 0; top: 0; width: 1080px; height: 1100px; overflow: visible; }
+    #s2-route { fill: none; stroke: #0e4536; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0.1 22; }
+    #s2-mask-path { fill: none; stroke: #fff; stroke-width: 30; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    #s2-house path { fill: none; stroke: #0e4536; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    #s2-pin { transform-origin: 200px 720px; opacity: 0; }
+    .t { position: absolute; white-space: nowrap; }
+    #s2-head { left: 120px; width: 768px; top: 310px; text-align: center; font-weight: 800; font-size: 100px; line-height: 1.15; }
+    #s2-head b { color: #a06a10; font-weight: 800; }
+    #s2-state { left: 130px; top: 760px; font-weight: 600; font-size: 42px; line-height: 1.3; opacity: 0; }
+    #s2-kota { left: 130px; top: 826px; font-weight: 800; font-size: 80px; line-height: 1.1; opacity: 0; }
+    #s2-sansad { left: 712px; top: 576px; font-weight: 800; font-size: 52px; opacity: 0; }
+    #s2-date { left: 120px; width: 768px; top: 846px; text-align: center; font-family: 'League Gothic'; font-size: 176px; line-height: 0.95; }
+    #s2-date span { display: inline-block; opacity: 0; }
+    #s2-stamp { left: 520px; top: 700px; padding: 6px 22px 0; border: 8px solid #a06a10; border-radius: 16px; color: #a06a10; font-weight: 800; font-size: 60px; line-height: 1.25; opacity: 0; background: #f2ecdf; }
+    #s2-role { left: 120px; width: 768px; top: 1030px; text-align: center; font-weight: 600; font-size: 50px; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1080" data-height="1920">
+    <div id="s2-all">
+      <div id="s2-head" class="t"><b>कोटा</b> से संसद तक</div>
+      <div id="s2-cam">
+        <svg id="s2-map" viewBox="0 0 1080 1100" data-layout-ignore>
+          <defs><mask id="s2-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1100">
+            <path id="s2-mask-path" pathLength="1" d="M200 690 C 250 470 560 720 790 590" />
+          </mask></defs>
+          <path id="s2-route" mask="url(#s2-mask)" d="M200 690 C 250 470 560 720 790 590" />
+          <g id="s2-house">
+            <path pathLength="1" d="M700 560 L880 560" />
+            <path pathLength="1" d="M712 560 L712 515 M736 560 L736 515 M760 560 L760 515 M784 560 L784 515 M808 560 L808 515 M832 560 L832 515 M856 560 L856 515 M868 560 L868 515" />
+            <path pathLength="1" d="M704 515 L876 515" />
+            <path pathLength="1" d="M740 515 Q790 440 840 515" />
+          </g>
+          <g id="s2-pin">
+            <path d="M200 720 C186 698 166 680 166 658 A34 34 0 1 1 234 658 C234 680 214 698 200 720 Z" fill="#a06a10" />
+            <circle cx="200" cy="658" r="12" fill="#f2ecdf" />
+          </g>
+        </svg>
+        <div id="s2-state" class="t">राजस्थान</div>
+        <div id="s2-kota" class="t">कोटा</div>
+        <div id="s2-sansad" class="t">संसद</div>
+      </div>
+      <div id="s2-date" class="t"><span>19</span><span>.</span><span>06</span><span>.</span><span>2019</span></div>
+      <div id="s2-stamp" class="t">पहली बार</div>
+      <div id="s2-role" class="t">लोकसभा अध्यक्ष चुने गए</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // arrives from below, blurred, matching S1's whip up
+    tl.fromTo('#s2-all', { y: 560, filter: 'blur(18px)' }, { y: 0, filter: 'blur(0px)', duration: 0.45, ease: 'expo.out' }, 0);
+    // "राजस्थान" 0.0, "कोटा" 0.82 — the pin drops
+    tl.fromTo('#s2-state', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 0.1);
+    tl.fromTo('#s2-pin', { opacity: 0, y: -80, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'back.out(1.6)' }, 0.8);
+    tl.fromTo('#s2-kota', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 0.82);
+    // "सांसद" 1.38 — the route runs to Parliament
+    tl.fromTo('#s2-mask-path', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut' }, 1.38);
+    tl.fromTo('#s2-house path', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: 'expo.out', stagger: 0.08 }, 2.2);
+    tl.fromTo('#s2-sansad', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 2.4);
+    // the map lifts to make room for the date
+    tl.fromTo('#s2-head', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.2, ease: 'power3.in' }, 2.85);
+    tl.fromTo('#s2-cam', { y: 0 }, { y: -150, duration: 0.7, ease: 'power2.inOut' }, 2.85);
+    // "उन्नीस जून दो हज़ार उन्नीस" 3.19–4.47 — the date prints piece by piece as it is said
+    const D = [3.19, 3.6, 3.67, 3.9, 3.96];
+    document.querySelectorAll('#s2-date span').forEach((el, k) => tl.fromTo(el, { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, D[k]));
+    // "पहली बार" 4.99 — stamp
+    tl.fromTo('#s2-stamp', { opacity: 0, scale: 1.35, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.3, ease: 'back.out(1.6)' }, 4.99);
+    // "लोकसभा अध्यक्ष" 5.68
+    tl.fromTo('#s2-role', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 5.68);
+    // zoom through the Parliament building into S3
+    tl.fromTo(['#s2-date', '#s2-stamp', '#s2-role', '#s2-state', '#s2-kota'], { opacity: 1 }, { immediateRender: false, opacity: 0, duration: 0.2, ease: 'power3.in' }, 7.62);
+    tl.fromTo('#s2-cam', { scale: 1, filter: 'blur(0px)' }, { immediateRender: false, scale: 9, filter: 'blur(16px)', duration: 0.38, ease: 'power3.in' }, 7.73);
+    window.__timelines['s2'] = tl;
+  </script>
+</template>

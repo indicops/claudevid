@@ -1,0 +1,53 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #f4f1e8; font-family: PopD; overflow: hidden;
+      background: repeating-linear-gradient(90deg, #0b1f17 0 120px, #0d2419 120px 240px); }
+    #s7-beams { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #s7-head { position: absolute; left: 120px; width: 768px; top: 312px; text-align: center; font-weight: 800; font-size: 80px; line-height: 1.15; }
+    #s7-sc { color: #f2c14e; }
+    #s7-board { position: absolute; left: 120px; top: 572px; width: 768px; height: 330px; background: #050d09; border: 6px solid #f4f1e8; border-radius: 18px; }
+    .tm { position: absolute; top: 18px; width: 378px; text-align: center; font-weight: 800; font-size: 40px; line-height: 1.2; }
+    .cell { position: absolute; top: 82px; width: 200px; height: 220px; background: #0f2219; border-radius: 10px;
+      font-family: 'League Gothic'; font-size: 230px; line-height: 220px; text-align: center; color: #f4f1e8; }
+    #s7-dash { position: absolute; left: 0; width: 756px; top: 110px; text-align: center; font-family: 'League Gothic'; font-size: 140px; line-height: 1; }
+    #s7-handle { position: absolute; left: 120px; width: 768px; top: 936px; text-align: center; font-weight: 800; font-size: 54px; line-height: 1.2; opacity: 0; }
+    #s7-cta { position: absolute; left: 120px; width: 768px; top: 1004px; text-align: center; font-weight: 800; font-size: 44px; line-height: 1.2; color: #f2c14e; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s7" data-width="1080" data-height="1920">
+    <!-- red and sky floodlight beams sweep across each other over the board (decoration) -->
+    <svg id="s7-beams" viewBox="0 0 1080 1920" data-layout-ignore>
+      <defs>
+        <linearGradient id="s7-rg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e0383e" stop-opacity="0.5"/><stop offset="1" stop-color="#e0383e" stop-opacity="0"/></linearGradient>
+        <linearGradient id="s7-sg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6cc3f0" stop-opacity="0.5"/><stop offset="1" stop-color="#6cc3f0" stop-opacity="0"/></linearGradient>
+      </defs>
+      <polygon id="s7-rb" points="60,1300 -120,300 240,300" fill="url(#s7-rg)"/>
+      <polygon id="s7-sb" points="1020,1300 840,300 1200,300" fill="url(#s7-sg)"/>
+    </svg>
+    <div id="s7-head">आपका <span id="s7-sc">स्कोर</span><br>क्या है?</div>
+    <div id="s7-board">
+      <div class="tm" style="left:0">यूनाइटेड</div>
+      <div class="tm" style="left:378px">कोवेंट्री</div>
+      <div class="cell" id="s7-q1" style="left:89px">?</div>
+      <div id="s7-dash">-</div>
+      <div class="cell" id="s7-q2" style="left:467px">?</div>
+    </div>
+    <div id="s7-handle">@Indicopstube</div>
+    <div id="s7-cta">अपना स्कोर कमेंट करें</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // blur swap in on the same stage: the question replaces the semi-final words; the board never cuts
+    tl.fromTo('#s7-head', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 0);
+    // beams sweep and cross over the board
+    tl.fromTo('#s7-rb', { rotation: -28, svgOrigin: '60 1300' }, { rotation: 24, svgOrigin: '60 1300', duration: 1.6, ease: 'power2.inOut' }, 0);
+    tl.fromTo('#s7-sb', { rotation: 28, svgOrigin: '1020 1300' }, { rotation: -24, svgOrigin: '1020 1300', duration: 1.6, ease: 'power2.inOut' }, 0);
+    // the question marks blink on the spoken beats (या, दबदबा, स्कोर)
+    tl.fromTo(['#s7-q1', '#s7-q2'], { opacity: 0.2 }, { immediateRender: false, opacity: 1, duration: 0.35, repeat: 2, repeatDelay: 0.35, ease: 'power2.out' }, 0.85);
+    // handle from 1.45 and the ask from 1.6 (both hold ≥ 2.3 s to the end)
+    tl.fromTo('#s7-handle', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power4.out' }, 1.45);
+    tl.fromTo('#s7-cta', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 1.6);
+    window.__timelines['s7'] = tl;
+  </script>
+</template>

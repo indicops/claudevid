@@ -1,5 +1,24 @@
 # Video Studio: free, local Shorts/Reels generator
 
+## Set up on a new computer (macOS)
+
+1. Install the tools: Node 22+ (tested on 24), Google Chrome, ffmpeg, and optionally yt-dlp and the Claude Code CLI (for "Generate with AI" and AI overlay ideas).
+   ```bash
+   brew install node ffmpeg yt-dlp
+   ```
+2. Clone the repo and install packages:
+   ```bash
+   git clone https://github.com/indicops/claudevid.git video-studio && cd video-studio
+   npm install && npm --prefix studio/web install
+   ```
+3. Secrets are **not** in git, so copy them over yourself:
+   - `cp .env.example .env`, then fill in `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` (and the IG/Pexels keys if you use them).
+   - YouTube: copy `client_secret.json` from the old Mac, or make a new Desktop OAuth client in the Google Cloud project. The first upload opens a browser to sign in, and the token is saved in `.tokens/`.
+   - Claude CLI: run `claude` once and log in.
+4. Not in git, so copy these from the old Mac if you need them: uploaded scene media in `videos/*/media/`, rendered outputs in `videos/*/out/`, and the TTS cache in `assets/tts-cache/` (it saves ElevenLabs credits on re-renders).
+5. On a non-default Chrome location, set `CHROME_PATH` in `.env`.
+6. Start the studio: `npm run studio`, then open http://localhost:8440.
+
 ## Studio app (recommended)
 
 ```bash

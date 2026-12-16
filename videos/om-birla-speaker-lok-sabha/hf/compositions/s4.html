@@ -1,0 +1,58 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #0e4536; font-family: PopD; background: #f2ecdf; }
+    #s4-all { position: absolute; inset: 0; }
+    .t { position: absolute; white-space: nowrap; }
+    #s4-head { left: 120px; width: 768px; text-align: center; top: 312px; font-weight: 800; font-size: 100px; line-height: 1.15; }
+    #s4-num { left: 120px; top: 430px; font-family: 'League Gothic'; font-size: 300px; line-height: 0.95; opacity: 0; }
+    #s4-bills { left: 470px; top: 590px; font-weight: 800; font-size: 64px; line-height: 1.15; opacity: 0; }
+    #s4-klab { left: 120px; top: 752px; font-weight: 600; font-size: 46px; opacity: 0; }
+    #s4-track { position: absolute; left: 120px; top: 826px; width: 768px; height: 56px; border: 5px solid #0e4536; border-radius: 6px; opacity: 0; }
+    #s4-fill { position: absolute; left: 5px; top: 5px; width: 745px; height: 36px; background: #a06a10; border-radius: 2px; transform-origin: 0 50%; }
+    #s4-tick { position: absolute; left: 845px; top: 812px; width: 5px; height: 84px; background: #0e4536; opacity: 0; }
+    #s4-pct { left: 120px; top: 900px; font-family: 'League Gothic'; font-size: 220px; line-height: 0.95; color: #a06a10; opacity: 0; }
+    #s4-prev { left: 420px; top: 908px; font-weight: 600; font-size: 44px; line-height: 1.3; opacity: 0; }
+    #s4-stamp { left: 440px; top: 1024px; padding: 4px 20px 0; border: 7px solid #a06a10; border-radius: 14px; color: #a06a10; background: #f2ecdf; font-weight: 800; font-size: 54px; line-height: 1.25; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1080" data-height="1920">
+    <div id="s4-all">
+      <div id="s4-head" class="t">17वीं लोकसभा</div>
+      <div id="s4-num" class="t">222</div>
+      <div id="s4-bills" class="t">बिल पास</div>
+      <div id="s4-klab" class="t">कामकाज (उत्पादकता)</div>
+      <div id="s4-track"><div id="s4-fill"></div></div>
+      <div id="s4-tick"></div>
+      <div id="s4-pct" class="t">97%</div>
+      <div id="s4-prev" class="t">पिछली 5<br>लोकसभाओं में</div>
+      <div id="s4-stamp" class="t">सबसे ज़्यादा</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // "सत्रहवीं" 0.0 — the title prints as the paper flood settles
+    tl.fromTo('#s4-head', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power4.out' }, 0.02);
+    // "दो सौ बाईस" 1.50–2.07 — 222 counts up; "बिल पास" 2.43
+    const n = { v: 0 }, N = document.getElementById('s4-num');
+    tl.fromTo('#s4-num', { opacity: 0 }, { opacity: 1, duration: 0.1 }, 1.5);
+    tl.fromTo(n, { v: 0 }, { v: 222, duration: 0.6, ease: 'power2.out', onUpdate: () => { N.textContent = Math.round(n.v); } }, 1.5);
+    tl.fromTo('#s4-num', { scale: 1 }, { immediateRender: false, scale: 1.06, duration: 0.4, ease: 'power2.out' }, 2.07);
+    tl.fromTo('#s4-bills', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 2.43);
+    // "कामकाज" 3.62 — the gauge fills; 97% lands on सत्तानवे 4.78
+    tl.fromTo(['#s4-klab', '#s4-track'], { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out', stagger: 0.06 }, 3.55);
+    tl.fromTo('#s4-fill', { scaleX: 0 }, { scaleX: 0.97, duration: 1.1, ease: 'power2.inOut' }, 3.68);
+    tl.fromTo('#s4-tick', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 4.6);
+    tl.fromTo('#s4-pct', { opacity: 0, scale: 1.3, transformOrigin: '0% 50%' }, { opacity: 1, scale: 1, duration: 0.35, ease: 'expo.out' }, 4.78);
+    // "पिछली पाँच लोकसभाओं" 6.36; "सबसे ज़्यादा" 7.87 — stamp (the focus moves to it)
+    tl.fromTo('#s4-prev', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 6.36);
+    tl.fromTo('#s4-pct', { color: '#a06a10' }, { immediateRender: false, color: '#0e4536', duration: 0.2 }, 7.75);
+    tl.fromTo('#s4-stamp', { opacity: 0, scale: 1.35, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.3, ease: 'back.out(1.6)' }, 7.87);
+    // blur swap into S5
+    tl.fromTo('#s4-all', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.2, ease: 'power3.in' }, 9.52);
+    N.textContent = '0';
+    window.__timelines['s4'] = tl;
+  </script>
+</template>

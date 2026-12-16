@@ -1,0 +1,78 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #f4f1e8; font-family: PopD; overflow: hidden; }
+    #s3-bg { position: absolute; inset: 0; background: #2a0d10; }
+    #s3-cam { position: absolute; inset: 0; transform-origin: 540px 312px; }
+    #s3-head { position: absolute; left: 120px; width: 768px; top: 312px; text-align: center; font-weight: 800; font-size: 80px; line-height: 1.15; }
+    .w { display: inline-block; opacity: 0; }
+    #s3-eng { color: #f2c14e; }
+    #s3-sub { position: absolute; left: 120px; width: 768px; top: 502px; text-align: center; font-weight: 600; font-size: 44px; line-height: 1.3; opacity: 0.0; }
+    #s3-count { position: absolute; left: 120px; width: 768px; top: 580px; height: 200px; display: flex; align-items: center; justify-content: center; gap: 28px; }
+    #s3-n { font-family: 'League Gothic'; font-size: 220px; line-height: 0.86; color: #ff4a4f; width: 190px; text-align: right; opacity: 0; }
+    #s3-nlab { font-weight: 800; font-size: 50px; line-height: 1.2; opacity: 0; }
+    #s3-shelf { position: absolute; left: 0; top: 800px; width: 1080px; height: 190px; }
+    .cup { position: absolute; width: 60px; height: 80px; }
+    .cup .o { fill: none; stroke: #f4f1e8; stroke-opacity: 0.45; stroke-width: 3; }
+    .cup .f { fill: #ff4a4f; }
+    .cup .h { fill: none; stroke: #ff4a4f; stroke-width: 5; }
+    #s3-euro { position: absolute; left: 0; top: 590px; width: 1080px; height: 240px; }
+    .ecup { position: absolute; top: 0; width: 160px; height: 208px; opacity: 0; }
+    #s3-elab { position: absolute; left: 120px; width: 768px; top: 850px; text-align: center; font-weight: 800; font-size: 66px; line-height: 1.2; color: #f2c14e; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1080" data-height="1920">
+    <div id="s3-bg" data-layout-ignore></div>
+    <div id="s3-cam">
+      <div id="s3-head"><span class="w" id="s3-w1">यूनाइटेड:</span><br><span class="w" id="s3-eng">इंग्लैंड</span> <span class="w" id="s3-w3">का दिग्गज</span></div>
+      <div id="s3-sub">सबसे कामयाब क्लबों में से एक</div>
+      <div id="s3-count"><div id="s3-n">0</div><div id="s3-nlab">इंग्लिश लीग<br>खिताब</div></div>
+      <div id="s3-shelf" data-layout-ignore></div>
+      <div id="s3-euro" data-layout-ignore></div>
+      <div id="s3-elab">3 यूरोपियन कप</div>
+    </div>
+  </div>
+  <script>
+    // 20 league-title cups on a two-row shelf (outline + fill), 3 big-eared European cups
+    const CUP = '<path class="o" d="M10 6H50V22C50 38 40 46 30 46C20 46 10 38 10 22ZM10 12C0 12 0 30 12 32M50 12C60 12 60 30 48 32M27 46h6v14h-6zM16 60h28v8H16zM12 68h36v8H12z"/>'
+      + '<g class="fl" opacity="0"><path class="f" d="M10 6H50V22C50 38 40 46 30 46C20 46 10 38 10 22ZM27 46h6v14h-6zM16 60h28v8H16zM12 68h36v8H12z"/><path class="h" d="M10 12C0 12 0 30 12 32M50 12C60 12 60 30 48 32"/></g>';
+    const shelf = document.getElementById('s3-shelf');
+    for (let i = 0; i < 20; i++) {
+      const r = Math.floor(i / 10), c = i % 10;
+      shelf.insertAdjacentHTML('beforeend', `<svg class="cup" id="s3-c${i}" viewBox="0 0 60 80" style="left:${156 + c * 74}px;top:${r * 98}px">${CUP}</svg>`);
+    }
+    const EC = '<path d="M28 8H72V40C72 62 60 72 50 72C40 72 28 62 28 40Z" fill="#f2c14e"/><path d="M28 14C2 10 2 56 30 54M72 14C98 10 98 56 70 54" fill="none" stroke="#f2c14e" stroke-width="7"/>'
+      + '<path d="M45 72h10v26H45zM30 98h40v12H30zM24 110h52v14H24z" fill="#f2c14e"/>';
+    const euro = document.getElementById('s3-euro');
+    [220, 460, 700].forEach((x, k) => euro.insertAdjacentHTML('beforeend', `<svg class="ecup" id="s3-e${k}" viewBox="0 0 100 130" style="left:${x}px">${EC}</svg>`));
+
+    const tl = gsap.timeline({ paused: true });
+    // match cut from S2's red world: the red ground darkens to maroon
+    tl.fromTo('#s3-bg', { backgroundColor: '#c8282e' }, { backgroundColor: '#2a0d10', duration: 0.5, ease: 'power2.inOut' }, 0);
+    // headline per spoken word
+    [['#s3-w1', 0.1], ['#s3-eng', 1.22], ['#s3-w3', 1.64]].forEach(([s, t]) =>
+      tl.fromTo(s, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, ease: 'power4.out' }, t));
+    // का (1.64): the empty cabinet draws — 20 outlines
+    tl.fromTo('#s3-shelf .cup .o', { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.03, ease: 'power2.out' }, 1.7);
+    // कामयाब (2.26): subline + the scene's punch-in
+    tl.fromTo('#s3-sub', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 2.26);
+    tl.fromTo('#s3-cam', { scale: 1 }, { scale: 1.05, duration: 0.4, ease: 'power2.out' }, 2.26);
+    // बीस (4.92): counter appears and the cups fill one by one, 0 → 20
+    tl.fromTo('#s3-n', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power2.out' }, 4.9);
+    const fills = Array.from({ length: 20 }, (_, i) => `#s3-c${i} .fl`);
+    tl.fromTo(fills, { opacity: 0 }, { opacity: 1, duration: 0.06, stagger: 0.04, ease: 'none' }, 4.92);
+    const cnt = { n: 0 }, nEl = document.getElementById('s3-n');
+    tl.fromTo(cnt, { n: 0 }, { n: 20, duration: 0.82, ease: 'none', onUpdate: () => { nEl.textContent = Math.round(cnt.n); } }, 4.92);
+    // खिताब (5.55): its label
+    tl.fromTo('#s3-nlab', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, ease: 'power4.out' }, 4.95);
+    // तीन (6.79): the shelf and counter swap out, three gold European cups rise
+    tl.fromTo(['#s3-count', '#s3-shelf'], { opacity: 1, filter: 'blur(0px)' }, { immediateRender: false, opacity: 0, filter: 'blur(8px)', duration: 0.16, ease: 'power3.in' }, 6.68);
+    tl.fromTo('#s3-sub', { opacity: 1 }, { immediateRender: false, opacity: 0, duration: 0.16, ease: 'power3.in' }, 6.68);
+    tl.fromTo('#s3-euro .ecup', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: 'expo.out' }, 6.79);
+    // यूरोपियन (7.18): label
+    tl.fromTo('#s3-elab', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 7.17);
+    window.__timelines['s3'] = tl;
+  </script>
+</template>

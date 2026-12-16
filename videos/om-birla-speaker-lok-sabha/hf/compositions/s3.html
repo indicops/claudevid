@@ -1,0 +1,95 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #0e4536; font-family: PopD; background: #f2ecdf; }
+    #s3-bld { position: absolute; inset: 0; transform-origin: 504px 760px; }
+    #s3-plan { position: absolute; left: 0; top: 0; width: 1080px; height: 1100px; overflow: visible; }
+    #s3-plan path { fill: none; stroke: #0e4536; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    #s3-plan .thin { stroke-width: 4; }
+    .t { position: absolute; white-space: nowrap; }
+    .c { left: 120px; width: 768px; text-align: center; }
+    #s3-head { top: 312px; font-weight: 800; font-size: 80px; line-height: 1.15; }
+    #s3-head b { color: #a06a10; font-weight: 800; }
+    #s3-new { top: 975px; font-weight: 800; font-size: 54px; opacity: 0; }
+    #s3-law { top: 975px; font-weight: 800; font-size: 54px; opacity: 0; }
+    #s3-bill { position: absolute; left: 429px; top: 681px; width: 150px; height: 200px; background: #f2ecdf; border: 7px solid #0e4536; border-radius: 6px; opacity: 0; }
+    #s3-bill i { position: absolute; left: 18px; height: 10px; background: #0e4536; border-radius: 2px; }
+    #s3-bill .seal { position: absolute; right: 16px; bottom: 16px; width: 42px; height: 42px; border-radius: 50%; border: 7px solid #a06a10; }
+    #s3-first { left: 560px; top: 610px; padding: 4px 18px 0; border: 7px solid #a06a10; border-radius: 14px; color: #a06a10; background: #f2ecdf; font-weight: 800; font-size: 50px; line-height: 1.25; opacity: 0; }
+    #s3-flood { position: absolute; inset: 0; background: #0e4536; clip-path: inset(100% 0 0 0); }
+    #s3-tally { position: absolute; inset: 0; color: #f2ecdf; }
+    #s3-tl1 { top: 300px; font-weight: 800; font-size: 56px; opacity: 0; }
+    #s3-tl2 { top: 384px; font-weight: 600; font-size: 44px; opacity: 0; }
+    #s3-score { top: 452px; font-family: 'League Gothic'; font-size: 330px; line-height: 0.95; }
+    #s3-a { color: #e0b04a; opacity: 0; display: inline-block; }
+    #s3-colon, #s3-b { display: inline-block; opacity: 0; }
+    .row { position: absolute; left: 120px; width: 768px; height: 54px; }
+    #s3-r1 { top: 822px; } #s3-r2 { top: 904px; }
+    .bar { position: absolute; left: 0; top: 0; height: 54px; transform-origin: 0 50%; }
+    #s3-r1 .bar { width: 691px; background: #e0b04a; }
+    #s3-r2 .bar { width: 4px; background: #f2ecdf; opacity: 0; }
+    .row .lab { position: absolute; top: 2px; font-weight: 600; font-size: 38px; line-height: 1.3; opacity: 0; }
+    #s3-r1 .lab { left: 18px; color: #0e4536; }
+    #s3-r2 .lab { left: 22px; color: #f2ecdf; }
+    #s3-flood2 { position: absolute; inset: 0; background: #f2ecdf; clip-path: inset(0 0 100% 0); }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1080" data-height="1920">
+    <div id="s3-bld">
+      <div id="s3-head" class="t c">नई संसद, <b>पहला बिल</b></div>
+      <svg id="s3-plan" viewBox="0 0 1080 1100" data-layout-ignore>
+        <path pathLength="1" d="M504 458 L784 943 L224 943 Z" />
+        <path pathLength="1" d="M504 671 L599.3 726 L599.3 836 L504 891 L408.7 836 L408.7 726 Z" />
+        <path class="thin" pathLength="1" d="M504 671 L504 458 M599.3 836 L784 943 M408.7 836 L224 943" />
+      </svg>
+      <div id="s3-new" class="t c">नया संसद भवन</div>
+      <div id="s3-law" class="t c">नारी शक्ति वंदन अधिनियम</div>
+      <div id="s3-bill"><i style="top:22px;width:100px"></i><i style="top:46px;width:80px"></i><i style="top:70px;width:106px"></i><i style="top:94px;width:66px"></i><i style="top:118px;width:90px"></i><div class="seal"></div></div>
+      <div id="s3-first" class="t">पहला बिल</div>
+    </div>
+    <div id="s3-flood"></div>
+    <div id="s3-tally">
+      <div id="s3-tl1" class="t c">नारी शक्ति वंदन अधिनियम</div>
+      <div id="s3-tl2" class="t c">लोकसभा में मतदान</div>
+      <div id="s3-score" class="t c"><span id="s3-a">454</span><span id="s3-colon">&nbsp;:&nbsp;</span><span id="s3-b">2</span></div>
+      <div id="s3-r1" class="row"><div class="bar"></div><div class="lab">पक्ष में</div></div>
+      <div id="s3-r2" class="row"><div class="bar"></div><div class="lab">विरोध में</div></div>
+    </div>
+    <div id="s3-flood2"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // out of S2's dive: lands a touch large and settles
+    tl.fromTo('#s3-bld', { scale: 1.18, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' }, 0);
+    // the triangle plan draws; "नया संसद भवन" on नया 1.96
+    tl.fromTo('#s3-plan path', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', stagger: 0.25 }, 0.2);
+    tl.fromTo('#s3-new', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 1.96);
+    // "पहला बिल" 4.30 — the bill slides into the heart of the plan
+    tl.fromTo('#s3-bill', { opacity: 0, x: 420, rotation: 8 }, { opacity: 1, x: 0, rotation: 0, duration: 0.6, ease: 'expo.out' }, 4.1);
+    tl.fromTo('#s3-first', { opacity: 0, scale: 1.35, rotation: -6 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.3, ease: 'back.out(1.6)' }, 4.3);
+    // "नारी" 5.45 — the law's name replaces the building's
+    tl.fromTo('#s3-new', { opacity: 1, filter: 'blur(0px)' }, { immediateRender: false, opacity: 0, filter: 'blur(8px)', duration: 0.15, ease: 'power3.in' }, 5.3);
+    tl.fromTo('#s3-law', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 5.45);
+    tl.fromTo('#s3-bld', { y: 0, opacity: 1 }, { immediateRender: false, y: -160, opacity: 0, duration: 0.35, ease: 'power3.in' }, 7.4);
+    // colour flood to green for the vote
+    tl.fromTo('#s3-flood', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'power2.inOut' }, 7.45);
+    tl.fromTo(['#s3-tl1', '#s3-tl2'], { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out', stagger: 0.08 }, 7.7);
+    // "चार सौ चौवन" 7.95–8.83 — 454 counts while its bar fills
+    const n = { v: 0 }, A = document.getElementById('s3-a');
+    tl.fromTo('#s3-a', { opacity: 0 }, { opacity: 1, duration: 0.12 }, 7.95);
+    tl.fromTo(n, { v: 0 }, { v: 454, duration: 0.88, ease: 'power2.out', onUpdate: () => { A.textContent = Math.round(n.v); } }, 7.95);
+    tl.fromTo('#s3-r1 .bar', { scaleX: 0 }, { scaleX: 1, duration: 0.88, ease: 'power2.out' }, 7.95);
+    tl.fromTo('#s3-r1 .lab', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 8.4);
+    // "दो" 10.16 — the 2 slams in, a sliver of a bar
+    tl.fromTo('#s3-colon', { opacity: 0 }, { opacity: 1, duration: 0.12 }, 9.75);
+    tl.fromTo('#s3-b', { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.6)' }, 10.16);
+    tl.fromTo('#s3-r2 .bar', { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.25, ease: 'expo.out' }, 10.16);
+    tl.fromTo('#s3-r2 .lab', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 10.3);
+    // colour flood back to paper into S4
+    tl.fromTo('#s3-flood2', { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.3, ease: 'power2.in' }, 11.8);
+    A.textContent = '0';
+    window.__timelines['s3'] = tl;
+  </script>
+</template>

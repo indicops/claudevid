@@ -1,0 +1,83 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #f4f1e8; font-family: PopD; overflow: hidden; }
+    #s5-bg { position: absolute; inset: 0; background: #0b1f17; }
+    #s5-stripes { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 120px, #0d2419 120px 240px); opacity: 0; }
+    #s5-cam { position: absolute; inset: 0; transform-origin: 540px 312px; }
+    #s5-head { position: absolute; left: 120px; width: 768px; top: 312px; text-align: center; font-weight: 800; font-size: 72px; line-height: 1.15; opacity: 0; }
+    #s5-pl { color: #6cc3f0; }
+    .step { position: absolute; width: 176px; background: #173b2c; border-top: 6px solid #f4f1e8; }
+    .slab { position: absolute; left: 0; top: 12px; width: 176px; text-align: center; font-weight: 600; font-size: 34px; line-height: 1.15; color: #f4f1e8; }
+    #s5-yearbox { position: absolute; left: 150px; top: 500px; width: 180px; height: 104px; overflow: hidden; opacity: 0; }
+    #s5-yearcol { position: absolute; left: 0; top: 0; width: 180px; }
+    .yr { height: 104px; font-family: 'League Gothic'; font-size: 120px; line-height: 104px; color: #f2c14e; }
+    #s5-apr { position: absolute; left: 335px; top: 552px; font-weight: 600; font-size: 38px; line-height: 1.2; color: #f2c14e; opacity: 0; }
+    #s5-mgr { position: absolute; left: 150px; top: 612px; width: 340px; font-weight: 600; font-size: 36px; line-height: 1.2; opacity: 0; }
+    #s5-ball { position: absolute; left: 391px; top: 656px; width: 54px; height: 54px; border-radius: 50%; background: #f4f1e8; border: 8px solid #6cc3f0; }
+    #s5-mlab { position: absolute; left: 150px; top: 938px; width: 240px; font-weight: 600; font-size: 36px; line-height: 1.2; }
+    #s5-track { position: absolute; left: 400px; top: 950px; width: 330px; height: 26px; background: rgba(244, 241, 232, 0.2); }
+    #s5-fill { position: absolute; left: 0; top: 0; width: 330px; height: 26px; background: #6cc3f0; transform-origin: 0 50%; }
+    #s5-pct { position: absolute; left: 740px; top: 934px; width: 120px; text-align: right; font-family: 'League Gothic'; font-size: 56px; line-height: 1; }
+    #s5-meter { opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1080" data-height="1920">
+    <div id="s5-bg" data-layout-ignore></div>
+    <div id="s5-stripes" data-layout-ignore></div>
+    <div id="s5-cam">
+      <div id="s5-head">चौथी डिवीज़न से<br><span id="s5-pl">प्रीमियर लीग</span></div>
+      <div id="s5-steps">
+        <div class="step" id="s5-st0" style="left:150px;top:805px;height:95px"><div class="slab">चौथी</div></div>
+        <div class="step" id="s5-st1" style="left:330px;top:710px;height:190px"><div class="slab">तीसरी</div></div>
+        <div class="step" id="s5-st2" style="left:510px;top:615px;height:285px"><div class="slab">दूसरी</div></div>
+        <div class="step" id="s5-st3" style="left:690px;top:520px;height:380px"><div class="slab" id="s5-toplab">प्रीमियर<br>लीग</div></div>
+      </div>
+      <div id="s5-yearbox"><div id="s5-yearcol" data-layout-ignore><div class="yr">2017</div><div class="yr">2026</div></div></div>
+      <div id="s5-apr">अप्रैल</div>
+      <div id="s5-mgr">मैनेजर:<br>फ्रैंक लैम्पार्ड</div>
+      <div id="s5-ball" data-layout-allow-overlap></div>
+      <div id="s5-meter">
+        <div id="s5-mlab">लीग की सीढ़ी</div>
+        <div id="s5-track" data-layout-ignore><div id="s5-fill"></div></div>
+        <div id="s5-pct">50%</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const pctEl = document.getElementById('s5-pct'), m = { v: 50 };
+    const setPct = () => { pctEl.textContent = Math.round(m.v) + '%'; };
+    // colour flood: paper → night pitch; the ladder prints
+    tl.fromTo('#s5-bg', { backgroundColor: '#efe8da' }, { backgroundColor: '#0b1f17', duration: 0.3, ease: 'power2.inOut' }, 0);
+    tl.fromTo('#s5-stripes', { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' }, 0.2);
+    tl.fromTo('#s5-head', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 0.1);
+    tl.fromTo('.step', { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: 0.6, stagger: 0.08, ease: 'expo.out' }, 0.15);
+    tl.fromTo('#s5-ball', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.6)' }, 0.55);
+    tl.fromTo('#s5-meter', { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power2.out' }, 0.6);
+    tl.fromTo('#s5-fill', { scaleX: 0 }, { scaleX: 0.5, duration: 0.4, ease: 'expo.out' }, 0.6);
+    // सत्रह (0.58): the year
+    tl.fromTo('#s5-yearbox', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 0.58);
+    // चौथी (1.65): the marker drops from the third tier to the fourth, the meter falls to 25%
+    tl.fromTo('#s5-ball', { x: 0, y: 0 }, { immediateRender: false, x: -180, y: 95, duration: 0.38, ease: 'power2.in' }, 1.65);
+    tl.fromTo('#s5-ball', { scaleY: 0.8 }, { immediateRender: false, scaleY: 1, duration: 0.25, ease: 'back.out(2)' }, 2.03);
+    tl.fromTo('#s5-fill', { scaleX: 0.5 }, { immediateRender: false, scaleX: 0.25, duration: 0.35, ease: 'power2.in' }, 1.68);
+    tl.fromTo(m, { v: 50 }, { v: 25, duration: 0.35, ease: 'power2.in', onUpdate: setPct }, 1.68);
+    // अप्रैल (3.90), छब्बीस (4.84): the year rolls 2017 → 2026
+    tl.fromTo('#s5-apr', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, ease: 'power4.out' }, 3.9);
+    tl.fromTo('#s5-yearcol', { y: 0 }, { y: -104, duration: 0.32, ease: 'expo.out' }, 4.84);
+    // मैनेजर फ्रैंक लैम्पार्ड (6.06)
+    tl.fromTo('#s5-mgr', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 6.06);
+    // प्रीमियर लीग (8.23): the marker rockets to the top step, the meter fills, the top step lights, punch-in
+    tl.fromTo('#s5-ball', { x: -180 }, { immediateRender: false, x: 360, duration: 0.6, ease: 'power2.inOut' }, 8.23);
+    tl.fromTo('#s5-ball', { y: 95 }, { immediateRender: false, y: -190, duration: 0.6, ease: 'power3.out' }, 8.23);
+    tl.fromTo('#s5-fill', { scaleX: 0.25 }, { immediateRender: false, scaleX: 1, duration: 0.6, ease: 'power2.inOut' }, 8.23);
+    tl.fromTo(m, { v: 25 }, { immediateRender: false, v: 100, duration: 0.6, ease: 'power2.inOut', onUpdate: setPct }, 8.23);
+    tl.fromTo('#s5-st3', { backgroundColor: '#173b2c' }, { backgroundColor: '#6cc3f0', duration: 0.25, ease: 'power2.out' }, 8.75);
+    tl.fromTo('#s5-toplab', { color: '#f4f1e8' }, { color: '#0b1f17', duration: 0.25, ease: 'power2.out' }, 8.75);
+    tl.fromTo('#s5-cam', { scale: 1 }, { scale: 1.05, duration: 0.4, ease: 'power2.out' }, 8.75);
+    window.__timelines['s5'] = tl;
+  </script>
+</template>

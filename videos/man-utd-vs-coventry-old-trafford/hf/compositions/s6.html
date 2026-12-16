@@ -1,0 +1,63 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #f4f1e8; font-family: PopD; }
+    #s6-iris { position: absolute; inset: 0; overflow: hidden; clip-path: circle(0px at 790px 502px);
+      background: repeating-linear-gradient(90deg, #0b1f17 0 120px, #0d2419 120px 240px); }
+    #s6-cam { position: absolute; inset: 0; transform-origin: 540px 312px; }
+    #s6-head { position: absolute; left: 120px; width: 768px; top: 312px; text-align: center; font-weight: 800; font-size: 76px; line-height: 1.15; opacity: 0; }
+    #s6-33 { color: #f2c14e; }
+    #s6-lab { position: absolute; left: 120px; width: 768px; top: 500px; text-align: center; font-weight: 600; font-size: 44px; line-height: 1.2; color: #6cc3f0; opacity: 0; }
+    #s6-board { position: absolute; left: 120px; top: 572px; width: 768px; height: 330px; background: #050d09; border: 6px solid #f4f1e8; border-radius: 18px; opacity: 0; }
+    .tm { position: absolute; top: 18px; width: 378px; text-align: center; font-weight: 800; font-size: 40px; line-height: 1.2; }
+    .cell { position: absolute; top: 82px; width: 200px; height: 220px; overflow: hidden; background: #0f2219; border-radius: 10px; }
+    .strip { position: absolute; left: 0; top: 0; width: 200px; }
+    .d { height: 220px; font-family: 'League Gothic'; font-size: 230px; line-height: 220px; text-align: center; color: #f2c14e; }
+    #s6-dash { position: absolute; left: 0; width: 756px; top: 110px; text-align: center; font-family: 'League Gothic'; font-size: 140px; line-height: 1; }
+    #s6-pen { position: absolute; left: 120px; width: 768px; top: 946px; text-align: center; font-weight: 800; font-size: 46px; line-height: 1.2; opacity: 0; }
+    #s6-spot { display: inline-block; width: 36px; height: 36px; border-radius: 50%; background: #e0383e; margin-right: 18px; vertical-align: -4px; }
+  </style>
+  <div id="root" data-composition-id="s6" data-width="1080" data-height="1920">
+    <div id="s6-iris">
+      <div id="s6-cam">
+        <div id="s6-head"><span id="s6-33">3-3</span> वाला सेमीफ़ाइनल<br>याद है?</div>
+        <div id="s6-lab">FA कप सेमीफ़ाइनल · 2024</div>
+        <div id="s6-board">
+          <div class="tm" style="left:0">यूनाइटेड</div>
+          <div class="tm" style="left:378px">कोवेंट्री</div>
+          <div class="cell" style="left:89px"><div class="strip" id="s6-su" data-layout-ignore><div class="d">–</div><div class="d">0</div><div class="d">1</div><div class="d">2</div><div class="d">3</div></div></div>
+          <div id="s6-dash">-</div>
+          <div class="cell" style="left:467px"><div class="strip" id="s6-sc" data-layout-ignore><div class="d">–</div><div class="d">0</div><div class="d">1</div><div class="d">2</div><div class="d">3</div></div></div>
+        </div>
+        <div id="s6-pen"><span id="s6-spot"></span>पेनल्टी: यूनाइटेड 4-2</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // iris from the top step of S5's ladder onto the semi-final night
+    tl.fromTo('#s6-iris', { clipPath: 'circle(0px at 790px 502px)' }, { clipPath: 'circle(1900px at 790px 502px)', duration: 0.32, ease: 'power2.in' }, 0);
+    tl.fromTo('#s6-head', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 0.3);
+    // चौबीस (1.56): which match
+    tl.fromTo('#s6-lab', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 1.56);
+    // सेमीफ़ाइनल (2.89): the scoreboard rises
+    tl.fromTo('#s6-board', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 2.89);
+    // तीन-शून्य (5.11): 3-0
+    tl.fromTo('#s6-su', { y: 0 }, { y: -880, duration: 0.3, ease: 'expo.out' }, 5.1);
+    tl.fromTo('#s6-sc', { y: 0 }, { y: -220, duration: 0.25, ease: 'expo.out' }, 5.1);
+    // तीन-तीन (6.66): Coventry's digit thuds 1, 2, 3; punch-in on the 3
+    [[6.66, -440], [6.82, -660], [6.98, -880]].forEach(([t, y], k) =>
+      tl.fromTo('#s6-sc', { y: y + 220 }, { immediateRender: false, y, duration: 0.12, ease: 'expo.out' }, t));
+    tl.fromTo('#s6-cam', { scale: 1 }, { scale: 1.05, duration: 0.4, ease: 'power2.out' }, 6.98);
+    // पेनल्टी (8.48): the penalty spot and the shoot-out result
+    tl.fromTo('#s6-pen', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.15, ease: 'power4.out' }, 8.48);
+    tl.fromTo('#s6-spot', { scale: 1.8 }, { scale: 1, duration: 0.32, ease: 'back.out(1.6)' }, 8.48);
+    // blur swap out: the words leave, the board stays for S7
+    tl.fromTo(['#s6-head', '#s6-lab', '#s6-pen'], { opacity: 1, filter: 'blur(0px)' }, { immediateRender: false, opacity: 0, filter: 'blur(8px)', duration: 0.16, ease: 'power3.in' }, 10.6);
+    tl.fromTo('#s6-cam', { scale: 1.05 }, { immediateRender: false, scale: 1, duration: 0.16, ease: 'power3.in' }, 10.6);
+    window.__timelines['s6'] = tl;
+  </script>
+</template>

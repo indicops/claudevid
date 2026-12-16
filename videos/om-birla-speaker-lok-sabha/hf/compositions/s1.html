@@ -1,0 +1,77 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-devanagari-600-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 600; src: url('assets/fonts/poppins-latin-600-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; color: #0e4536; font-family: PopD; background: #f2ecdf; }
+    #s1-all { position: absolute; inset: 0; }
+    #s1-cam { position: absolute; inset: 0; transform-origin: 504px 660px; }
+    #s1-seats { position: absolute; left: 0; top: 0; width: 1080px; height: 1200px; overflow: visible; }
+    #s1-seats circle { fill: #0e4536; fill-opacity: 0; stroke: #0e4536; stroke-width: 2.5; stroke-opacity: 0.45; }
+    #s1-chair { position: absolute; left: 419px; top: 452px; width: 170px; height: 204px; overflow: visible; }
+    #s1-chair path, #s1-chair circle { fill: none; stroke: #0e4536; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    #s1-chair .med { stroke: #a06a10; }
+    .t { position: absolute; left: 120px; width: 768px; text-align: center; white-space: nowrap; }
+    #s1-head { top: 312px; font-weight: 800; font-size: 104px; line-height: 1.15; }
+    #s1-head b { color: #a06a10; font-weight: 800; }
+    #s1-num { top: 444px; font-family: 'League Gothic'; font-size: 330px; line-height: 0.95; color: #0e4536; }
+    #s1-numlab { top: 758px; font-weight: 600; font-size: 52px; }
+    #s1-numlab span, #s1-num span { display: inline-block; background: #f2ecdf; padding: 0 22px; }
+    #s1-role { top: 304px; font-weight: 600; font-size: 52px; opacity: 0; }
+    #s1-name { top: 392px; font-weight: 800; font-size: 128px; line-height: 1.15; }
+    #s1-name span { display: inline-block; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1080" data-height="1920">
+    <div id="s1-all">
+      <div id="s1-cam">
+        <svg id="s1-seats" viewBox="0 0 1080 1200" data-layout-ignore></svg>
+        <svg id="s1-chair" viewBox="0 0 200 240">
+          <path pathLength="1" d="M45 160 L45 75 Q45 12 100 12 Q155 12 155 75 L155 160" />
+          <circle class="med" pathLength="1" cx="100" cy="72" r="24" />
+          <path pathLength="1" d="M18 160 L182 160" />
+          <path pathLength="1" d="M18 160 L18 118 L45 118 M182 160 L182 118 L155 118" />
+          <path pathLength="1" d="M32 160 L32 232 M168 160 L168 232" />
+        </svg>
+      </div>
+      <div id="s1-head" class="t">सदन की <b>आवाज़</b></div>
+      <div id="s1-num" class="t"><span>543</span></div>
+      <div id="s1-numlab" class="t"><span>सांसद</span></div>
+      <div id="s1-role" class="t">लोकसभा अध्यक्ष</div>
+      <div id="s1-name" class="t"><span>ओम</span> <span>बिरला</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // the Lok Sabha horseshoe: 543 seats on 9 arcs around the chair (centre 504,660), 200° sweep opening upward
+      const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('s1-seats');
+      const CX = 504, CY = 660, ROWS = 9, R0 = 160, DR = 38, A0 = -10, A1 = 190;
+      const radii = Array.from({ length: ROWS }, (_, i) => R0 + i * DR), sum = radii.reduce((a, b) => a + b, 0);
+      const counts = radii.map((r) => Math.round((543 * r) / sum)); counts[ROWS - 1] += 543 - counts.reduce((a, b) => a + b, 0);
+      radii.forEach((r, i) => { for (let k = 0; k < counts[i]; k++) {
+        const a = ((A0 + ((A1 - A0) * k) / (counts[i] - 1)) * Math.PI) / 180, c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', (CX + r * Math.cos(a)).toFixed(1)); c.setAttribute('cy', (CY + r * Math.sin(a)).toFixed(1)); c.setAttribute('r', '7');
+        svg.appendChild(c);
+      } });
+    })();
+    const tl = gsap.timeline({ paused: true });
+    const seats = document.querySelectorAll('#s1-seats circle');
+    // "पाँच सौ तैंतालीस" 0–1.1: every seat fills, inner rows first
+    tl.fromTo(seats, { fillOpacity: 0 }, { fillOpacity: 1, duration: 0.1, ease: 'none', stagger: 0.0018 }, 0.05);
+    // punch on तैंतालीस 0.57
+    tl.fromTo('#s1-num span', { scale: 1 }, { scale: 1.06, duration: 0.4, ease: 'power2.out' }, 0.57);
+    // "एक कुर्सी" 3.66–3.87: the number leaves, the chair is drawn where it stood, seats turn gold from the chair outward
+    tl.fromTo(['#s1-num', '#s1-numlab'], { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.22, ease: 'power3.in' }, 3.6);
+    tl.fromTo('#s1-chair path, #s1-chair circle', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'expo.out', stagger: 0.06 }, 3.87);
+    tl.fromTo(seats, { fill: '#0e4536' }, { immediateRender: false, fill: '#a06a10', duration: 0.18, ease: 'none', stagger: 0.0016 }, 4.0);
+    // "लोकसभा अध्यक्ष" 5.36: the headline gives way, the chamber settles lower and smaller
+    tl.fromTo('#s1-head', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(8px)', duration: 0.2, ease: 'power3.in' }, 5.0);
+    tl.fromTo('#s1-cam', { scale: 1, y: 0 }, { scale: 0.74, y: 92, duration: 0.8, ease: 'power2.inOut' }, 5.0);
+    tl.fromTo('#s1-role', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.18, ease: 'power4.out' }, 5.36);
+    // "ओम बिरला" 6.79 / 7.00
+    tl.fromTo('#s1-name span', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.16, ease: 'power4.out', stagger: 0.21 }, 6.79);
+    // whip up into S2
+    tl.fromTo('#s1-all', { y: 0, filter: 'blur(0px)' }, { y: -620, filter: 'blur(18px)', duration: 0.3, ease: 'power3.in' }, 7.81);
+    window.__timelines['s1'] = tl;
+  </script>
+</template>

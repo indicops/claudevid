@@ -1,0 +1,45 @@
+<template>
+  <style>
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-devanagari-800-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 800; src: url('assets/fonts/poppins-latin-800-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: PopD; font-weight: 700; src: url('assets/fonts/poppins-devanagari-700-normal.woff2'); unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+    @font-face { font-family: PopD; font-weight: 700; src: url('assets/fonts/poppins-latin-700-normal.woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    #root { position: absolute; inset: 0; background: #0e1e2c; color: #e9eef0; font-family: PopD; overflow: hidden; }
+    .hd { position: absolute; left: 120px; font-weight: 800; font-size: 104px; line-height: 1.12; white-space: nowrap; opacity: 0; }
+    #s7-l1 { top: 316px; } #s7-l2 { top: 432px; }
+    #s7-l2 b { color: #f0a04b; font-weight: 800; }
+    .bx { position: absolute; top: 620px; width: 92px; height: 92px; border-radius: 12px; border: 6px solid #f0a04b; background: #3a3226;
+      color: #f0a04b; text-align: center; font-weight: 800; font-size: 38px; line-height: 80px; opacity: 0; }
+    #s7-bubble { position: absolute; left: 250px; top: 590px; width: 580px; height: 200px; border-radius: 44px; border: 8px solid #f0a04b;
+      text-align: center; font-weight: 800; font-size: 72px; line-height: 184px; color: #e9eef0; opacity: 0; }
+    #s7-tail { position: absolute; left: 70px; bottom: -34px; width: 50px; height: 50px; background: #0e1e2c; border-right: 8px solid #f0a04b; border-bottom: 8px solid #f0a04b; transform: rotate(45deg); }
+    #s7-handle { position: absolute; left: 120px; width: 768px; top: 850px; text-align: center; font-weight: 700; font-size: 60px; color: #9fc3d9; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s7" data-width="1080" data-height="1920">
+    <div id="s7-l1" class="hd">सात दिन</div>
+    <div id="s7-l2" class="hd"><b>काफ़ी</b> हैं?</div>
+    <div id="s7-boxes" data-layout-allow-overlap>
+    <div id="s7-b0" class="bx" style="left:152px">21</div><div id="s7-b1" class="bx" style="left:258px">22</div><div id="s7-b2" class="bx" style="left:364px">23</div><div id="s7-b3" class="bx" style="left:470px">24</div>
+    <div id="s7-b4" class="bx" style="left:576px">28</div><div id="s7-b5" class="bx" style="left:682px">29</div><div id="s7-b6" class="bx" style="left:788px">30</div>
+    </div>
+    <div id="s7-bubble"><div id="s7-tail"></div>कमेंट करें</div>
+    <div id="s7-handle">@Indicopstube</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // "सात दिन" 45.61 (abs): the seven working days return and pop
+    tl.fromTo('#s7-l1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power4.out' }, 0.05);
+    tl.fromTo('.bx', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(1.6)', stagger: 0.04 }, 0.1);
+    tl.fromTo('.bx', { scale: 1 }, { immediateRender: false, scale: 1.12, duration: 0.15, ease: 'power2.out', stagger: 0.04 }, 0.6);
+    tl.fromTo('.bx', { scale: 1.12 }, { immediateRender: false, scale: 1, duration: 0.25, ease: 'power2.inOut', stagger: 0.04 }, 0.75);
+    // "काफ़ी" 46.91
+    tl.fromTo('#s7-l2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power4.out' }, 1.3);
+    // "कमेंट" 47.99: the days fold into a comment bubble; the handle holds to the end
+    [152, 258, 364, 470, 576, 682, 788].forEach((left, k) =>
+      tl.fromTo('#s7-b' + k, { x: 0 }, { immediateRender: false, x: 494 - left, duration: 0.28, ease: 'power3.in' }, 2.2 + k * 0.015));
+    tl.fromTo('.bx', { opacity: 1 }, { immediateRender: false, opacity: 0, scale: 0.3, duration: 0.12, ease: 'power3.in' }, 2.42);
+    tl.fromTo('#s7-bubble', { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, 2.42);
+    tl.fromTo('#s7-handle', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 2.6);
+    window.__timelines['s7'] = tl;
+  </script>
+</template>
